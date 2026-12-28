@@ -38,6 +38,7 @@ struct Gallery {
     branch: usize,
     split: f32,
     notes: TextContent,
+    marked: Vec<usize>,
     /// The row chosen in the pop-up menu.
     size: usize,
     /// The last command picked from the menu.
@@ -61,6 +62,7 @@ enum Message {
     Tree(TreeAsk),
     MoveSplit(f32),
     EditNotes(TextEdit),
+    Mark(Vec<usize>),
     PickSize(usize),
     Command(usize),
 }
@@ -99,6 +101,7 @@ fn start() -> Gallery {
         folders: [true, false],
         branch: 0,
         split: 90.0,
+        marked: Vec::new(),
         notes: TextContent::with_text("Dear diary,\nit works."),
     }
 }
@@ -124,6 +127,7 @@ fn update(gallery: &mut Gallery, message: Message) {
         Message::Tree(TreeAsk::Toggle(row)) => third::toggle(&mut gallery.folders, row),
         Message::MoveSplit(left) => gallery.split = left,
         Message::EditNotes(edit) => gallery.notes.perform(edit),
+        Message::Mark(marked) => gallery.marked = marked,
         Message::PickSize(size) => gallery.size = size,
         Message::Command(command) => gallery.command = command,
     }

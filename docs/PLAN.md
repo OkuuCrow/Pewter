@@ -47,7 +47,8 @@ does not try every control all three ways.
 - [x] Date picker, color picker
 - [x] Alert, sheet, toolbar, status line (drawn and named for screen readers; an
       alert does not yet block its window or answer Enter and Escape)
-- [ ] Drag ghost, rubber band selection
+- [x] Drag ghost, rubber band selection (in icon grids; dropping is left to the
+      app)
 - [ ] Right-to-left layout for every control
 - [x] Pictures of the gallery at 100, 125, 150 and 200%, compared by
       `tests/pictures/run.sh` (made and checked on Fedora; not run in CI, and not

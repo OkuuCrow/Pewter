@@ -7,7 +7,8 @@ use iced_accessibility::accesskit::{Action, Node, Rect, Role};
 use iced_accessibility::{A11yNode, A11yTree};
 use pewter_theme::metrics;
 
-use super::{Cell, Grid, State};
+use super::input::between;
+use super::{Cell, Choice, Drag, Grid, State};
 use crate::fonts;
 use crate::hard::{glyph_draw, paint};
 
@@ -26,6 +27,11 @@ fn name_of(cell: &Cell) -> Option<String> {
         Cell::Day(day) => Some(day.to_string()),
         Cell::Heading(_) | Cell::Blank => None,
     }
+}
+
+/// A one pixel outline with nothing inside, so what is under it shows.
+fn outline(renderer: &mut Renderer, area: Rectangle, ink: iced::Color) {
+    paint::bevel(renderer, area, 0.0, ink, ink);
 }
 
 impl<Message> Grid<Message> {
@@ -105,9 +111,24 @@ impl<Message> Grid<Message> {
         }
     }
 
-    pub(super) fn paint(&self, renderer: &mut Renderer, focused: bool, area: Rectangle) {
+    /// The selection box, or the outlines of the squares being carried.
+    fn drag_marks(&self, renderer: &mut Renderer, state: &State, area: Rectangle) {
+        let ink = paint::color(self.look.colors.accent);
+        if let Some(Drag::Band { from, to }) = state.drag {
+            outline(renderer, between(from, to), ink);
+        }
+        let Some(moved) = Self::carried(state) else {
+            return;
+        };
+        for index in (0..self.cells.len()).filter(|index| self.is_picked(*index)) {
+            let home = paint::shrink(self.cell_area(area.position(), index), 6.0);
+            outline(renderer, home + iced::Vector::new(moved.x, moved.y), ink);
+        }
+    }
+
+    pub(super) fn paint(&self, renderer: &mut Renderer, state: &State, area: Rectangle) {
         let colors = self.look.colors;
-        let edge = if focused {
+        let edge = if state.memory.focused {
             colors.accent
         } else {
             self.look.frame_ink()
@@ -123,6 +144,7 @@ impl<Message> Grid<Message> {
                 self.cell_area(area.position(), index),
             );
         }
+        self.drag_marks(renderer, state, area);
     }
 
     pub(super) fn describe(&self, state: &State, area: Rectangle) -> A11yTree {
@@ -134,7 +156,7 @@ impl<Message> Grid<Message> {
             let mut node = Node::new(Role::ListBoxOption);
             node.set_label(name);
             node.set_bounds(bounds(self.cell_area(area.position(), index)));
-            node.set_selected(self.picked == Some(index));
+            node.set_selected(self.is_picked(index));
             node.add_action(Action::Click);
             let item = A11yNode::new(node, id.clone());
             items.push(A11yTree::node_with_child_tree(item, A11yTree::default()));
@@ -143,6 +165,9 @@ impl<Message> Grid<Message> {
         node.set_label(self.name.clone());
         node.set_bounds(bounds(area));
         node.add_action(Action::Focus);
+        if matches!(self.choice, Choice::Many { .. }) {
+            node.set_multiselectable();
+        }
         let grid = A11yNode::new(node, state.memory.id.clone());
         A11yTree::node_with_child_tree(grid, A11yTree::join(items.into_iter()))
     }

@@ -1,8 +1,8 @@
 // The third page of the gallery: grids, pickers, trees, and split views.
 
 use pewter_ui::{
-    Color, Element, Look, TreeRow, color_picker, column, date_picker, glyphs, icon_grid, label,
-    panel, split_view, text_area, tree_list,
+    Color, Element, Look, TreeRow, color_picker, column, date_picker, glyphs, icon_field,
+    icon_grid, label, panel, split_view, text_area, tree_list,
 };
 
 use super::{Gallery, Message};
@@ -16,6 +16,12 @@ const COLORS: [(&str, Color); 8] = [
     ("Green", rgb(0x3a, 0x8a, 0x4a)),
     ("Blue", rgb(0x2a, 0x5d, 0xb0)),
     ("Plum", rgb(0x7a, 0x3b, 0x69)),
+];
+
+const DESKTOP: [(&[&str], &str); 3] = [
+    (glyphs::FOLDER, "Mail"),
+    (glyphs::DOCUMENT, "List"),
+    (glyphs::FOLDER, "Music"),
 ];
 
 const fn rgb(red: u8, green: u8, blue: u8) -> Color {
@@ -95,6 +101,8 @@ fn shapes<'a>(gallery: &'a Gallery, look: &Look) -> Vec<Element<'a, Message>> {
             panes,
         ),
         text_area(look, "Notes", &gallery.notes, 60.0, Message::EditNotes),
+        icon_field(look, "Desktop", &DESKTOP, 3, &gallery.marked, Message::Mark),
+        label(look, &format!("{} marked", gallery.marked.len())),
     ]
 }
 

@@ -36,7 +36,30 @@ pub enum Cell {
     Blank,
 }
 
+/// How many squares can be picked, and what to say when the pick changes.
+pub enum Choice<Message> {
+    One {
+        picked: Option<usize>,
+        on_pick: fn(usize) -> Message,
+    },
+    /// Any number, chosen by dragging a box around them.
+    Many {
+        picked: Vec<usize>,
+        on_pick: fn(Vec<usize>) -> Message,
+    },
+}
+
+/// What the mouse is in the middle of doing.
+#[derive(Debug, Clone, Copy)]
+pub enum Drag {
+    /// Stretching a selection box from this corner.
+    Band { from: Point, to: Point },
+    /// Carrying the picked squares.
+    Carry { from: Point, to: Point },
+}
+
 pub struct State {
+    pub drag: Option<Drag>,
     pub memory: Memory,
     /// One ID for each square, so a screen reader can pick by ID.
     pub ids: Vec<Id>,
@@ -47,8 +70,7 @@ pub struct Grid<Message> {
     name: String,
     cells: Vec<Cell>,
     columns: usize,
-    picked: Option<usize>,
-    on_pick: fn(usize) -> Message,
+    choice: Choice<Message>,
 }
 
 impl Cell {
@@ -63,16 +85,29 @@ impl<Message> Grid<Message> {
         name: &str,
         cells: Vec<Cell>,
         columns: usize,
-        picked: Option<usize>,
-        on_pick: fn(usize) -> Message,
+        choice: Choice<Message>,
     ) -> Self {
         Grid {
             look: look.clone(),
             name: name.to_string(),
             cells,
             columns: columns.max(1),
-            picked,
-            on_pick,
+            choice,
+        }
+    }
+
+    pub fn is_picked(&self, index: usize) -> bool {
+        match &self.choice {
+            Choice::One { picked, .. } => *picked == Some(index),
+            Choice::Many { picked, .. } => picked.contains(&index),
+        }
+    }
+
+    /// The square the arrow keys move from.
+    fn current(&self) -> Option<usize> {
+        match &self.choice {
+            Choice::One { picked, .. } => *picked,
+            Choice::Many { picked, .. } => picked.last().copied(),
         }
     }
 
@@ -108,6 +143,7 @@ impl<Message> Widget<Message, Theme, Renderer> for Grid<Message> {
 
     fn state(&self) -> tree::State {
         tree::State::new(State {
+            drag: None,
             memory: Memory::new(),
             ids: self.cells.iter().map(|_| Id::unique()).collect(),
         })
@@ -164,8 +200,8 @@ impl<Message> Widget<Message, Theme, Renderer> for Grid<Message> {
         _: mouse::Cursor,
         _: &Rectangle,
     ) {
-        let focused = tree.state.downcast_ref::<State>().memory.focused;
-        self.paint(renderer, focused, layout.bounds());
+        let state = tree.state.downcast_ref::<State>();
+        self.paint(renderer, state, layout.bounds());
     }
 
     fn a11y_nodes(&self, layout: Layout<'_>, tree: &Tree, _: mouse::Cursor) -> A11yTree {

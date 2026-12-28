@@ -455,6 +455,32 @@ def check_text_area():
           settles(lambda: contents(notes).endswith("it works. Yes.")))
 
 
+def check_rubber_band():
+    def marked(count):
+        return find("%d marked" % count, "label") is not None
+
+    area = box(find("Desktop", "list box"))
+    send_mouse(move_to(area.x + 2, area.y + 2), "down")
+    time.sleep(1.5)
+    send_mouse(move_to(area.x + area.width - 80, area.y + area.height - 2))
+    check("mouse: a dragged box marks the icons it touches", settles(lambda: marked(2)))
+    send_mouse(move_to(area.x + area.width - 2, area.y + area.height - 2))
+    check("mouse: a bigger box marks more", settles(lambda: marked(3)))
+    send_mouse("up")
+
+    # Carry them, and take a picture of the outlines on the way.
+    icon = box(find("Mail", "list item"))
+    send_mouse(move_to(icon.x + icon.width / 2, icon.y + icon.height / 2), "down")
+    time.sleep(1.5)
+    send_mouse(move_to(icon.x + 90, icon.y + 70))
+    time.sleep(1)
+    subprocess.run(["grim", os.path.join(os.environ["WORK"], "carry.png")], check=True)
+    send_mouse("up")
+    check("mouse: carrying keeps all of them marked", settles(lambda: marked(3)))
+    click(find("List", "list item"))
+    check("mouse: a click marks just one", settles(lambda: marked(1)))
+
+
 def show_second_page():
     click(find("Second page", "toggle button"))
     check("mouse: the second page opens",
@@ -474,7 +500,7 @@ for test in (check_label, check_disabled, check_checkbox, check_slider, check_st
              check_tab_key, check_group, check_text_fields, check_list,
              show_second_page, check_scroll, check_menus, check_hover, check_frames, check_icon_button,
              check_pickers, check_tree, check_split,
-             check_text_area):
+             check_text_area, check_rubber_band):
     try:
         test()
     except Exception as error:

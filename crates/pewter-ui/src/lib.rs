@@ -14,7 +14,7 @@ pub use controls::{
     radio, row, scroll_view, search_field, sheet, slider, spinner, split_view, status_line,
     stepper, tabs, text_area, text_field, tick_slider, toggle_button, toolbar, tooltip, tree_list,
 };
-pub use grids::{color_picker, date_picker, day_of, icon_grid};
+pub use grids::{color_picker, date_picker, day_of, icon_field, icon_grid};
 pub use hard::app::run;
 pub use hard::busy::Busy;
 pub use hard::date_math::Month;

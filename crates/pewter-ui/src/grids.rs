@@ -7,9 +7,17 @@ use pewter_theme::{Color, Look};
 use crate::controls::{icon_button, label};
 use crate::glyphs;
 use crate::hard::date_math::Month;
-use crate::hard::grid::{Cell, Grid};
+use crate::hard::grid::{Cell, Choice, Grid};
 
 const WEEKDAYS: [&str; 7] = ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"];
+
+fn icon_cells(icons: &[(&'static [&'static str], &str)]) -> Vec<Cell> {
+    let cell = |(glyph, name): &(&'static [&'static str], &str)| Cell::Icon {
+        glyph,
+        name: name.to_string(),
+    };
+    icons.iter().map(cell).collect()
+}
 
 /// Pictures with names, `columns` to a row. `on_pick` is sent the number of
 /// the one picked.
@@ -21,14 +29,25 @@ pub fn icon_grid<'a, Message: 'a>(
     picked: Option<usize>,
     on_pick: fn(usize) -> Message,
 ) -> Element<'a, Message> {
-    let cells = icons
-        .iter()
-        .map(|(glyph, name)| Cell::Icon {
-            glyph,
-            name: name.to_string(),
-        })
-        .collect();
-    Grid::new(look, name, cells, columns, picked, on_pick).into()
+    let choice = Choice::One { picked, on_pick };
+    Grid::new(look, name, icon_cells(icons), columns, choice).into()
+}
+
+/// An icon grid where several can be picked: drag a box around them, then
+/// drag them together. Dropping is up to whoever owns the icons.
+pub fn icon_field<'a, Message: 'a>(
+    look: &Look,
+    name: &str,
+    icons: &[(&'static [&'static str], &str)],
+    columns: usize,
+    picked: &[usize],
+    on_pick: fn(Vec<usize>) -> Message,
+) -> Element<'a, Message> {
+    let choice = Choice::Many {
+        picked: picked.to_vec(),
+        on_pick,
+    };
+    Grid::new(look, name, icon_cells(icons), columns, choice).into()
 }
 
 /// Patches of color to choose from, each with a name for screen readers.
@@ -46,7 +65,11 @@ pub fn color_picker<'a, Message: 'a>(
             name: name.to_string(),
         })
         .collect();
-    Grid::new(look, name, cells, 8, Some(picked), on_pick).into()
+    let choice = Choice::One {
+        picked: Some(picked),
+        on_pick,
+    };
+    Grid::new(look, name, cells, 8, choice).into()
 }
 
 /// A month of days, with arrows to reach other months. `picked` is a day of the
@@ -74,7 +97,16 @@ pub fn date_picker<'a, Message: Clone + 'a>(
         .align_y(iced::Center);
     Column::new()
         .push(header)
-        .push(Grid::new(look, "Days", cells, 7, square, on_pick))
+        .push(Grid::new(
+            look,
+            "Days",
+            cells,
+            7,
+            Choice::One {
+                picked: square,
+                on_pick,
+            },
+        ))
         .spacing(6)
         .into()
 }

@@ -19,6 +19,7 @@
 - Icon grid, color picker and date picker, on a third gallery page.
 - Tree list and split view.
 - A multi-line text box.
+- Icons can be marked by dragging a box and carried as outlines.
 - Holding a stepper arrow keeps counting.
 - Screen readers can read plain text.
 - A list with one row picked.
