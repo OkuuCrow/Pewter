@@ -1,0 +1,147 @@
+diff -ru upstream/accesskit_unix/context.rs pewter/accesskit_unix/context.rs
+--- upstream/accesskit_unix/context.rs	2026-12-28 12:20:25.421689531 -0500
++++ pewter/accesskit_unix/context.rs	2026-12-28 12:20:25.424845085 -0500
+@@ -151,7 +151,9 @@
+     );
+ 
+     let status = StatusProxy::new(&session_bus).await?;
+-    let changes = status.receive_screen_reader_enabled_changed().await.fuse();
++    // Pewter patch: watch IsEnabled, as upstream AccessKit does. Current
++    // at-spi2-core has no ScreenReaderEnabled property, so the old line never fired.
++    let changes = status.receive_is_enabled_changed().await.fuse();
+     pin!(changes);
+ 
+     #[cfg(not(feature = "tokio"))]
+diff -ru upstream/iced_winit/a11y.rs pewter/iced_winit/a11y.rs
+--- upstream/iced_winit/a11y.rs	2026-12-28 12:20:25.419534587 -0500
++++ pewter/iced_winit/a11y.rs	2026-12-28 12:20:25.422433738 -0500
+@@ -9,6 +9,8 @@
+ 
+ pub struct WinitActivationHandler {
+     pub proxy: mpsc::UnboundedSender<Control>,
++    /// Pewter patch: wakes the event loop so it reads the channel.
++    pub wake: winit::event_loop::EventLoopProxy,
+     pub title: String,
+ }
+ 
+@@ -20,6 +22,7 @@
+         let _ = self
+             .proxy
+             .unbounded_send(Control::AccessibilityEnabled(true));
++        self.wake.wake_up();
+         let mut node = Node::new(Role::Window);
+         node.set_label(self.title.clone());
+         let root = NodeId(node_id);
+@@ -35,6 +38,8 @@
+ pub struct WinitActionHandler {
+     pub id: core::window::Id,
+     pub proxy: mpsc::UnboundedSender<Control>,
++    /// Pewter patch: wakes the event loop so it reads the channel.
++    pub wake: winit::event_loop::EventLoopProxy,
+ }
+ 
+ impl iced_accessibility::accesskit::ActionHandler for WinitActionHandler {
+@@ -45,6 +50,7 @@
+         let _ = self
+             .proxy
+             .unbounded_send(Control::Accessibility(self.id, request));
++        self.wake.wake_up();
+     }
+ }
+ 
+diff -ru upstream/iced_winit/lib.rs pewter/iced_winit/lib.rs
+--- upstream/iced_winit/lib.rs	2026-12-28 12:20:25.419725993 -0500
++++ pewter/iced_winit/lib.rs	2026-12-28 12:20:25.422812060 -0500
+@@ -562,6 +562,14 @@
+                                 );
+                             }
+                             #[cfg(feature = "a11y")]
++                            Control::AccessibilityTree(id, widgets) => {
++                                if let Some((node_id, adapter)) =
++                                    self.adapters.get_mut(&id)
++                                {
++                                    send_tree(adapter, *node_id, widgets);
++                                }
++                            }
++                            #[cfg(feature = "a11y")]
+                             Control::AccessibilityEnabled(event) => {
+                                 self.process_event(
+                                     event_loop,
+@@ -656,12 +664,14 @@
+ 
+             let activation_handler = WinitActivationHandler {
+                 proxy: self.control_sender.clone(),
++                wake: event_loop.create_proxy(),
+                 title: String::new(),
+             };
+ 
+             let action_handler = WinitActionHandler {
+                 id,
+                 proxy: self.control_sender.clone(),
++                wake: event_loop.create_proxy(),
+             };
+ 
+             let deactivation_handler = WinitDeactivationHandler {
+@@ -746,6 +756,9 @@
+     AccessibilityEnabled(bool),
+     #[cfg(feature = "a11y")]
+     InitAdapter(window::Id, Arc<dyn winit::window::Window>),
++    /// Pewter patch: the widgets of one window, for screen readers.
++    #[cfg(feature = "a11y")]
++    AccessibilityTree(window::Id, iced_accessibility::A11yTree),
+     PlatformSpecific(crate::platform_specific::Event),
+     AboutToWait,
+     Winit(winit::window::WindowId, winit::event::WindowEvent),
+@@ -1230,6 +1243,15 @@
+                     .update_subsurfaces(id, window.raw.rwh_06_window_handle());
+                 draw_span.finish();
+ 
++                // Pewter patch: tell screen readers what is on screen now.
++                #[cfg(feature = "a11y")]
++                if a11y_enabled {
++                    let widgets = interface.a11y_nodes(cursor);
++                    let _ = control_sender.start_send(
++                        Control::AccessibilityTree(id, widgets),
++                    );
++                }
++
+                 if let user_interface::State::Updated {
+                     redraw_request,
+                     input_method,
+@@ -1667,6 +1689,11 @@
+             #[cfg(feature = "a11y")]
+             Event::AccessibilityEnabled(enabled) => {
+                 a11y_enabled = enabled;
++                if enabled {
++                    for (_, window) in window_manager.iter_mut() {
++                        window.raw.request_redraw();
++                    }
++                }
+             }
+             Event::PlatformSpecific(e) => {
+                 crate::platform_specific::handle_event(
+@@ -2729,3 +2756,24 @@
+ }
+ 
+ pub use platform_specific::*;
++
++/// Pewter patch: wraps a window's widgets in its window node and sends them.
++/// Based on the code removed from program.rs in iced commit 93bc4bbd.
++#[cfg(feature = "a11y")]
++fn send_tree(
++    adapter: &mut iced_accessibility::accesskit_winit::Adapter,
++    node_id: u64,
++    widgets: iced_accessibility::A11yTree,
++) {
++    use iced_accessibility::accesskit::{Node, NodeId, Role, Tree, TreeId, TreeUpdate};
++    use iced_accessibility::{A11yNode, A11yTree};
++
++    let window = A11yNode::new(Node::new(Role::Window), node_id);
++    let tree = A11yTree::node_with_child_tree(window, widgets);
++    adapter.update_if_active(|| TreeUpdate {
++        tree_id: TreeId::ROOT,
++        nodes: tree.into(),
++        tree: Some(Tree::new(NodeId(node_id.into()))),
++        focus: NodeId(node_id.into()),
++    });
++}
