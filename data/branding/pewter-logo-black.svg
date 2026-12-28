@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Pewter">
+<title>Pewter</title>
+<mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128"><rect width="128" height="128" fill="#fff"/><path d="M19 45C10 42 9 30 18 27C18 17 30 12 38 18C44 8 62 8 67 18C76 12 90 17 89 28C98 31 97 43 88 45C84 49 77 49 73 45C68 50 60 50 56 46C52 50 47 51 44 48V55C44 60 34 60 34 55V47C29 50 23 49 19 45Z" fill="#000" stroke="#000" stroke-width="9" stroke-linejoin="round"/><path d="M50 60H80M50 66.500H80" stroke="#000" stroke-width="3.500"/><rect x="29" y="73" width="50" height="33" fill="#000"/></mask>
+<g mask="url(#m)"><path d="M86 57H99C107 57 111 62 111 69V84C111 92 106 97 98 97H86" fill="none" stroke="#1C2023" stroke-width="13"/><path d="M22 44H86L90 60V114Q90 118 86 118H22Q18 118 18 114V60Z" fill="#1C2023"/></g>
+<path d="M19 45C10 42 9 30 18 27C18 17 30 12 38 18C44 8 62 8 67 18C76 12 90 17 89 28C98 31 97 43 88 45C84 49 77 49 73 45C68 50 60 50 56 46C52 50 47 51 44 48V55C44 60 34 60 34 55V47C29 50 23 49 19 45Z" fill="#1C2023"/>
+</svg>

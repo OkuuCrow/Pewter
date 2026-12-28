@@ -1,0 +1,29 @@
+# The Midnight look. Colors are written as #RRGGBB. See docs/learn/looks.md.
+version = 1
+name = "Midnight"
+
+[shape]
+window_corner = 0
+shadow_right = 2
+shadow_down = 3
+# Slate draws everything with one pixel font.
+pixel_font = false
+
+[colors]
+face = "#343B42"
+face2 = "#2A3036"
+hi = "#56606A"
+lo = "#1B2025"
+mid = "#454E57"
+edge = "#0A0D10"
+ink = "#E6EAEC"
+dim = "#A9B3BA"
+paper = "#1C2126"
+accent = "#E0A13A"
+accent_light = "#8F6A2C"
+accent_dark = "#6D4C17"
+accent_text = "#1A1408"
+backdrop_color = "#16222E"
+ridge_light = "#5A646E"
+ridge_dark = "#20262B"
+link = "#8FC6E8"

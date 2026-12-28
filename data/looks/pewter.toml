@@ -1,0 +1,29 @@
+# The Pewter look. Colors are written as #RRGGBB. See docs/learn/looks.md.
+version = 1
+name = "Pewter"
+
+[shape]
+window_corner = 0
+shadow_right = 2
+shadow_down = 3
+# Slate draws everything with one pixel font.
+pixel_font = false
+
+[colors]
+face = "#D8DBDC"
+face2 = "#C6CACC"
+hi = "#FFFFFF"
+lo = "#90979B"
+mid = "#B1B7BA"
+edge = "#1C2023"
+ink = "#1C2023"
+dim = "#565E63"
+paper = "#FFFFFF"
+accent = "#2C766F"
+accent_light = "#8FC4BD"
+accent_dark = "#174C47"
+accent_text = "#FFFFFF"
+backdrop_color = "#4F8F98"
+ridge_light = "#FBFCFC"
+ridge_dark = "#8E969A"
+link = "#1D5F8A"

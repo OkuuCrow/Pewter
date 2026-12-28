@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Pewter">
+<title>Pewter</title>
+<path d="M86 57H99C107 57 111 62 111 69V84C111 92 106 97 98 97H86" fill="none" stroke="#1C2023" stroke-width="19" stroke-linejoin="round"/>
+<path d="M86 57H99C107 57 111 62 111 69V84C111 92 106 97 98 97H86" fill="none" stroke="#B4BDC0" stroke-width="11"/>
+<path d="M88 54.5H99C108 54.5 113.5 60 113.5 69V84" fill="none" stroke="#F2F5F5" stroke-width="3"/>
+<path d="M88 100H98C105 100 110.5 97 113 91" fill="none" stroke="#7D888D" stroke-width="3"/>
+<rect x="20" y="34" width="68" height="82" rx="3" fill="#CBD1D3" stroke="#1C2023" stroke-width="4"/>
+<path d="M23.500 113V38" stroke="#FFFFFF" stroke-width="3"/>
+<path d="M22 112.5H84.500V38" fill="none" stroke="#7D888D" stroke-width="3"/>
+<path d="M50 55H80" stroke="#FFFFFF" stroke-width="2"/><path d="M50 57H80" stroke="#7D888D" stroke-width="2"/><path d="M50 60H80" stroke="#FFFFFF" stroke-width="2"/><path d="M50 62H80" stroke="#7D888D" stroke-width="2"/><path d="M50 65H80" stroke="#FFFFFF" stroke-width="2"/><path d="M50 67H80" stroke="#7D888D" stroke-width="2"/>
+<rect x="28" y="72" width="52" height="34" fill="#2C766F" stroke="#1C2023" stroke-width="3"/>
+<path d="M31 104V75H78" fill="none" stroke="#174C47" stroke-width="3"/>
+<path d="M36 80V99" stroke="#8FC4BD" stroke-width="5"/>
+<path d="M19 45C10 42 9 30 18 27C18 17 30 12 38 18C44 8 62 8 67 18C76 12 90 17 89 28C98 31 97 43 88 45C84 49 77 49 73 45C68 50 60 50 56 46C52 50 47 51 44 48V55C44 60 34 60 34 55V47C29 50 23 49 19 45Z" fill="#FFFFFF" stroke="#1C2023" stroke-width="4" stroke-linejoin="round"/>
+<path d="M24 41C29 45 36 42 39 39M58 41C64 44 71 42 74 38" fill="none" stroke="#C3CBCE" stroke-width="3" stroke-linecap="round"/>
+</svg>
