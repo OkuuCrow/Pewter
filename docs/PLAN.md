@@ -43,7 +43,8 @@ does not try every control all three ways.
 - [x] List (arrows, Home and End; does not scroll yet)
 - [ ] Tree list, icon grid
 - [ ] Date picker, color picker
-- [ ] Alert, sheet, toolbar, status line
+- [x] Alert, sheet, toolbar, status line (drawn and named for screen readers; an
+      alert does not yet block its window or answer Enter and Escape)
 - [ ] Drag ghost, rubber band selection
 - [ ] Right-to-left layout for every control
 - [x] Pictures of the gallery at 100, 125, 150 and 200%, compared by

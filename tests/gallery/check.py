@@ -270,6 +270,17 @@ def check_scroll():
           settles(lambda: value(bar) == bottom))
 
 
+def check_frames():
+    for name, role in (("Tools", "tool bar"), ("Empty the Bucket?", "alert"),
+                       ("Save changes?", "dialog"), ("0 presses so far", "status bar")):
+        roles = [node.get_role_name() for node in walk(Atspi.get_desktop(0))
+                 if node.get_name() == name]
+        check("reader: %r is announced: %s" % (name, role), role in roles)
+    click(find("Empty", "button"))
+    check("mouse: a button inside an alert works",
+          settles(lambda: find("1 presses so far", "status bar") is not None))
+
+
 def show_second_page():
     click(find("Second page", "toggle button"))
 
@@ -284,7 +295,7 @@ send_mouse(move_to(600, 750))
 
 for test in (check_label, check_disabled, check_checkbox, check_slider, check_stepper, check_tabs_and_triangle,
              check_tab_key, check_group, check_text_fields, check_list,
-             show_second_page, check_scroll):
+             show_second_page, check_scroll, check_frames):
     try:
         test()
     except Exception as error:

@@ -3,6 +3,7 @@
 
 pub mod app;
 pub mod busy;
+pub mod frame;
 pub mod group_box;
 pub mod label;
 pub mod list;

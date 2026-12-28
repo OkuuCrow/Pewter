@@ -6,6 +6,7 @@ use iced::{Element, Length};
 use pewter_theme::Look;
 
 use crate::hard::busy::{Busy, Shape};
+use crate::hard::frame::{Frame, Kind as FrameKind};
 use crate::hard::group_box::GroupBox;
 use crate::hard::label::Label;
 use crate::hard::list::List;
@@ -142,6 +143,42 @@ pub fn scroll_view<'a, Message: 'a>(
     content: Element<'a, Message>,
 ) -> Element<'a, Message> {
     ScrollView::new(look, name, height, content).into()
+}
+
+/// A strip of controls along the top of a window.
+pub fn toolbar<'a, Message: 'a>(
+    look: &Look,
+    name: &str,
+    items: Vec<Element<'a, Message>>,
+) -> Element<'a, Message> {
+    Frame::new(look, FrameKind::Toolbar, name, row(items)).into()
+}
+
+/// A line of words along the bottom of a window, saying how things stand.
+pub fn status_line<'a, Message: 'a>(look: &Look, words: &str) -> Element<'a, Message> {
+    Frame::new(look, FrameKind::StatusLine, words, label(look, words)).into()
+}
+
+/// A box that says something and asks what to do about it.
+pub fn alert<'a, Message: 'a>(
+    look: &Look,
+    title: &str,
+    message: &str,
+    buttons: Vec<Element<'a, Message>>,
+) -> Element<'a, Message> {
+    let inside = column(vec![label(look, title), label(look, message), row(buttons)]);
+    Frame::new(look, FrameKind::Alert, title, inside).into()
+}
+
+/// An alert that hangs from the top of the window it is about.
+pub fn sheet<'a, Message: 'a>(
+    look: &Look,
+    title: &str,
+    message: &str,
+    buttons: Vec<Element<'a, Message>>,
+) -> Element<'a, Message> {
+    let inside = column(vec![label(look, title), label(look, message), row(buttons)]);
+    Frame::new(look, FrameKind::Sheet, title, inside).into()
 }
 
 /// Plain text in the look's heading font.

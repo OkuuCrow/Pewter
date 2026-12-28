@@ -7,9 +7,10 @@ mod fonts;
 mod hard;
 
 pub use controls::{
-    busy_bar, button, checkbox, column, default_button, disclosure, group_box, label, level_meter,
-    list, panel, password_field, progress_bar, radio, row, scroll_view, search_field, slider,
-    spinner, stepper, tabs, text_field, tick_slider, toggle_button,
+    alert, busy_bar, button, checkbox, column, default_button, disclosure, group_box, label,
+    level_meter, list, panel, password_field, progress_bar, radio, row, scroll_view, search_field,
+    sheet, slider, spinner, status_line, stepper, tabs, text_field, tick_slider, toggle_button,
+    toolbar,
 };
 pub use hard::app::run;
 pub use hard::busy::Busy;

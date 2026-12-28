@@ -1,6 +1,9 @@
 // The second page of the gallery: scroll views and the controls after them.
 
-use pewter_ui::{Element, Look, column, label, panel, scroll_view};
+use pewter_ui::{
+    Element, Look, alert, button, column, default_button, label, panel, scroll_view, sheet,
+    status_line, toolbar,
+};
 
 use super::{Gallery, Message};
 
@@ -12,10 +15,42 @@ fn lines<'a>(look: &Look) -> Element<'a, Message> {
     column(items)
 }
 
-pub fn one_look<'a>(_gallery: &Gallery, look: &Look) -> Element<'a, Message> {
-    let items = vec![
+fn boxes<'a>(look: &Look) -> Vec<Element<'a, Message>> {
+    let press = |name| button(look, name).on_press(Message::Pressed);
+    let answers = |yes| -> Vec<Element<'a, Message>> {
+        vec![
+            press("Cancel").into(),
+            default_button(look, yes).on_press(Message::Pressed).into(),
+        ]
+    };
+    vec![
+        toolbar(
+            look,
+            "Tools",
+            vec![press("Back").into(), press("New").into()],
+        ),
+        alert(
+            look,
+            "Empty the Bucket?",
+            "This cannot be undone.",
+            answers("Empty"),
+        ),
+        sheet(
+            look,
+            "Save changes?",
+            "Untitled was changed.",
+            answers("Save"),
+        ),
+    ]
+}
+
+pub fn one_look<'a>(gallery: &Gallery, look: &Look) -> Element<'a, Message> {
+    let mut items = vec![
         label(look, &look.name),
         scroll_view(look, "Lines", 150.0, lines(look)),
     ];
+    items.extend(boxes(look));
+    let presses = format!("{} presses so far", gallery.presses);
+    items.push(status_line(look, &presses));
     panel(look, column(items))
 }
