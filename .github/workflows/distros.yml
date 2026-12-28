@@ -1,0 +1,22 @@
+# Builds and tests Pewter on each distribution in tests/distros/. It is slow, and
+# a private repository has limited free minutes, so it only runs when started by
+# hand (the "Run workflow" button on the Actions page).
+name: Distributions
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      # One distribution failing should not hide the results of the others.
+      fail-fast: false
+      matrix:
+        distribution: [fedora, debian, arch, opensuse, void, alpine]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: tests/distros/run.sh ${{ matrix.distribution }}
