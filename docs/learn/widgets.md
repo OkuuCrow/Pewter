@@ -33,10 +33,27 @@ screen readers.
 A click counts only if the mouse button is **released** over the control. That
 way you can change your mind by dragging away before letting go.
 
+## Sliders, steppers and group boxes
+
+`hard/range.rs` is both the slider and the stepper. The number belongs to the
+app: the widget is told what it is and sends a message asking for a new one.
+The arithmetic is in `range_math.rs`, apart from the widget, so it has tests.
+
+`hard/group_box.rs` is a **wrapper**: a widget with other widgets inside. It has
+to hand layout, events, focus, pop-ups and the screen reader tree on to its
+contents. Forgetting one breaks just that one thing, which is easy to miss.
+
+## Testing it
+
+`tests/gallery/run.sh` uses the gallery with a virtual mouse, keyboard and
+screen reader inside a Sway that has no screen, so your desktop is left alone.
+Run it in a toolbox that has the packages listed at the top of the script.
+
 ## What a new control must do
 
 1. Work with the mouse.
-2. Work with only the keyboard: Tab reaches it, Space or Enter uses it.
+2. Work with only the keyboard: Tab reaches it; Space, Enter or the arrows use
+   it.
 3. Tell screen readers its name, role and state.
 4. Look right in all four looks. Add it to the gallery and look.
 5. Have no colors or sizes written into it: take them from the look and from

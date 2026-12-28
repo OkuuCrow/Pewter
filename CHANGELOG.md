@@ -7,4 +7,8 @@
 - A toolkit test, and patches so screen readers can see and press controls.
 - The first controls (buttons, toggles, checkboxes, radios, progress bar) and a
   gallery that shows them in all four looks.
+- Slider, stepper, tabs, disclosure triangle and group box.
+- Screen readers are now told which control has keyboard focus.
+- A test that drives the gallery by mouse, keyboard and screen reader.
+- Faster development builds on screen: libraries are now optimized.
 - CI and library license, source and security checks.

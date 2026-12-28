@@ -1,6 +1,6 @@
 # 0001: Interface toolkit
 
-Date: 2026-12-28. Status: chosen, with four workarounds.
+Date: 2026-12-28. Status: chosen, with six workarounds and one build setting.
 
 ## Decision
 
@@ -27,6 +27,13 @@ through the accessibility tree. All passed.
 | The bundled AccessKit waits for `ScreenReaderEnabled`, which at-spi2-core 2.62 does not have | `vendor/accesskit_unix`, one line |
 | Widgets are never sent to the screen reader (libcosmic issue 1569) | `vendor/iced_winit` |
 | A screen reader's "press" waits until something else wakes the app | `vendor/iced_winit` |
+| The focused widget is never reported, only the window | `vendor/iced_winit` |
+| Window events never reach the adapter, so no window is marked active | `vendor/iced_winit` |
+| Built without optimization, the software renderer takes up to 0.9 s per frame at 1200 × 760 | Optimize libraries in development builds (`Cargo.toml`) |
+
+With optimization, a release build of the gallery took about 8 ms for a small
+change and 58 ms at worst, in headless Sway. That worst case is more than three
+frames at 60 Hz, so frame time needs watching as windows get bigger.
 
 All changes to upstream code are in `vendor/changes.patch`.
 

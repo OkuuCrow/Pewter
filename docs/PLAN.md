@@ -18,19 +18,24 @@ owner has tried it.
 
 ### Controls
 
-Mouse, keyboard and screen reader use were checked by hand in headless Sway on
-the Pewter look. Not every control was tried with every one of the three.
+A ticked control was used with mouse, keyboard or screen reader in headless
+Sway, on the Pewter look. `tests/gallery/check.py` repeats most of these; it
+does not try every control all three ways.
 
 - [x] Button, default button, toggle button
 - [x] Checkbox (with mixed state), radio button
 - [x] Progress bar
+- [x] Slider (plain and with ticks), stepper (no repeat while held yet)
+- [x] Disclosure triangle
+- [x] Group box
+- [ ] Tabs: the tabs work, but there is no page frame joined to them, so they
+      look like buttons. Arrow keys do not move between them
 - [ ] Label and panel: shown, but no screen reader text yet
 - [ ] Icon button
 - [ ] Progress bar "working" stripes
 - [ ] Text, password, search and multi-line fields
 - [ ] Pop-up menu, menu, context menu, tooltip
-- [ ] Stepper, slider (plain and with ticks), scroll bar
-- [ ] Tabs, group box, split view, disclosure triangle
+- [ ] Scroll bar, split view
 - [ ] List, tree list, icon grid
 - [ ] Date picker, color picker
 - [ ] Alert, sheet, toolbar, status line
@@ -38,7 +43,8 @@ the Pewter look. Not every control was tried with every one of the three.
 - [ ] Right-to-left layout for every control
 - [ ] Pictures of every control in every look at 100, 125, 150 and 200%,
       compared by a test
-- [ ] Automated tests for mouse, keyboard and screen reader use
+- [ ] Automated mouse, keyboard and screen reader tests for every control
+      (started: `tests/gallery/run.sh`, not yet run in CI)
 
 ### Known bugs
 
