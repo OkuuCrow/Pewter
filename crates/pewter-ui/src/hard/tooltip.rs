@@ -6,6 +6,7 @@ use pewter_theme::{Look, metrics};
 
 use super::menu_list::words as draw_words;
 use super::paint;
+use crate::direction::{self, right_to_left};
 
 /// Room to give each letter. Text cannot be measured from here, so this is
 /// generous rather than exact.
@@ -22,7 +23,12 @@ impl<Message> overlay::Overlay<Message, Theme, Renderer> for Bubble<'_> {
     fn layout(&mut self, _: &Renderer, screen: Size) -> layout::Node {
         let width = self.words.chars().count() as f32 * LETTER + 12.0;
         let height = metrics::MENU_ITEM_HEIGHT;
-        let x = self.at.x.min(screen.width - width).max(0.0);
+        let start = if right_to_left() {
+            self.at.x - width
+        } else {
+            self.at.x
+        };
+        let x = start.min(screen.width - width).max(0.0);
         // Below the pointer, or above it at the bottom of the screen.
         let mut y = self.at.y + 20.0;
         if y + height > screen.height {
@@ -44,6 +50,7 @@ impl<Message> overlay::Overlay<Message, Theme, Renderer> for Bubble<'_> {
         let edge = paint::color(colors.edge);
         paint::rounded(renderer, area, 0.0, paint::color(colors.paper), Some(edge));
         let at = Point::new(area.x + 6.0, area.center_y());
+        let at = direction::point(at, area);
         draw_words(
             renderer,
             self.look,

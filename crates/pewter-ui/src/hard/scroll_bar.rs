@@ -6,6 +6,7 @@ use pewter_theme::{Look, metrics};
 
 use super::paint;
 use super::scroll_math::{Sizes, Thumb};
+use crate::direction;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Part {
@@ -27,12 +28,14 @@ pub struct Bar {
 impl Bar {
     /// The bar along the right side of a scroll view.
     pub fn beside(view: Rectangle) -> Bar {
+        let right = Rectangle {
+            x: view.x + view.width - metrics::SCROLL_BAR,
+            width: metrics::SCROLL_BAR,
+            ..view
+        };
+        // Reading right to left, the bar is on the left.
         Bar {
-            area: Rectangle {
-                x: view.x + view.width - metrics::SCROLL_BAR,
-                width: metrics::SCROLL_BAR,
-                ..view
-            },
+            area: direction::flip(right, view),
         }
     }
 

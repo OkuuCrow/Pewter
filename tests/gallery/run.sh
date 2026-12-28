@@ -62,9 +62,16 @@ keyboard=$!
 
 "$root/target/debug/pewter-gallery" > "$WORK/gallery.log" 2>&1 &
 gallery=$!
-python3 -I "$here/check.py" "$root/spikes/toolkit/pointer/target/debug/spike-pointer"
+pointer="$root/spikes/toolkit/pointer/target/debug/spike-pointer"
+python3 -I "$here/check.py" "$pointer"
 status=$?
 grim "$WORK/gallery.png"
+
+# Again, right to left, for the keys and clicks that turn around.
+kill "$gallery"
+"$root/target/debug/pewter-gallery" 1 rtl > "$WORK/gallery-rtl.log" 2>&1 &
+gallery=$!
+python3 -I "$here/check.py" "$pointer" rtl || status=1
 kill "$gallery" "$keyboard"
 swaymsg exit > /dev/null 2>&1
 # Show what went wrong, for runs where the files cannot be opened afterwards.

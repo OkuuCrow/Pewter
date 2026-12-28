@@ -85,5 +85,7 @@ done
 check second-100 100 2
 check third-100 100 3
 check right-to-left-100 100 1 rtl
+check right-to-left-second-100 100 2 rtl
+check right-to-left-third-100 100 3 rtl
 echo "New pictures and differences are in $results"
 exit "$failed"

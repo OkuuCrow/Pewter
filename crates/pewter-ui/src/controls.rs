@@ -317,7 +317,7 @@ pub fn row<'a, Message: 'a>(items: Vec<Element<'a, Message>>) -> Element<'a, Mes
 }
 
 /// Flips a row's parts when reading right to left.
-fn reading_order<'a, Message: 'a>(row: Element<'a, Message>) -> Element<'a, Message> {
+pub(crate) fn reading_order<'a, Message: 'a>(row: Element<'a, Message>) -> Element<'a, Message> {
     if right_to_left() {
         crate::hard::hover::mirrored_row(row)
     } else {

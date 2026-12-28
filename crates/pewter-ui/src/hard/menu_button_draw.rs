@@ -7,6 +7,7 @@ use iced_accessibility::accesskit::{Action, Node, Rect, Role};
 use iced_accessibility::{A11yNode, A11yTree};
 use pewter_theme::{Look, metrics};
 
+use crate::direction;
 use crate::hard::menu_list::words;
 use crate::hard::paint;
 
@@ -19,7 +20,7 @@ pub fn button(renderer: &mut Renderer, look: &Look, shown: &str, focused: bool, 
     paint::bevel(renderer, paint::shrink(area, 1.0), 2.0, hi, lo);
     let ink = paint::color(colors.ink);
     let at = Point::new(area.x + 10.0, area.center_y());
-    words(renderer, look, shown, at, ink);
+    words(renderer, look, shown, direction::point(at, area), ink);
     // A small arrow at the right end says "there is a menu here".
     for row in 0..4u8 {
         let width = f32::from(3 - row) * 2.0 + 1.0;
@@ -29,7 +30,7 @@ pub fn button(renderer: &mut Renderer, look: &Look, shown: &str, focused: bool, 
             width,
             height: 1.0,
         };
-        paint::fill(renderer, line, ink);
+        paint::fill(renderer, direction::flip(line, area), ink);
     }
 }
 

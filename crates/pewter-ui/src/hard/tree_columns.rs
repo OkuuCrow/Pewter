@@ -16,6 +16,7 @@ use pewter_theme::{Look, metrics};
 use super::menu_list::words_in;
 use super::paint;
 use super::tree_list::TreeAsk;
+use crate::direction::{self, right_to_left};
 
 /// No column can be made narrower than this.
 const NARROWEST: f32 = 30.0;
@@ -55,19 +56,25 @@ impl Columns {
     /// Where heading number `index` is, in a tree at `area`.
     pub fn heading(&self, area: Rectangle, index: usize) -> Rectangle {
         let before: f32 = self.list.iter().take(index).map(|c| c.width).sum();
-        Rectangle {
+        let heading = Rectangle {
             x: area.x + before,
             width: self.list.get(index).map_or(0.0, |column| column.width),
             height: self.height(),
             ..area
-        }
+        };
+        direction::flip(heading, area)
     }
 
     /// The column whose right edge is under `point`.
     pub fn edge_at(&self, area: Rectangle, point: Point) -> Option<usize> {
         (0..self.list.len()).find(|index| {
             let heading = self.heading(area, *index);
-            let right = heading.x + heading.width;
+            // The edge that moves is the one away from where reading starts.
+            let right = if right_to_left() {
+                heading.x
+            } else {
+                heading.x + heading.width
+            };
             point.y < area.y + self.height() && (point.x - right).abs() <= GRAB
         })
     }
@@ -95,10 +102,12 @@ impl Columns {
         let width = self.list.get(sorted)?.width;
         match pressed {
             keyboard::Key::Named(key::Named::ArrowLeft) if modifiers.shift() => {
-                Some(self.resize(sorted, width - STEP))
+                let step = if right_to_left() { STEP } else { -STEP };
+                Some(self.resize(sorted, width + step))
             }
             keyboard::Key::Named(key::Named::ArrowRight) if modifiers.shift() => {
-                Some(self.resize(sorted, width + STEP))
+                let step = if right_to_left() { -STEP } else { STEP };
+                Some(self.resize(sorted, width + step))
             }
             keyboard::Key::Character(typed) => {
                 let number: usize = typed.parse().ok()?;
@@ -119,9 +128,18 @@ impl Columns {
             paint::rounded(renderer, heading, 0.0, paint::color(face), Some(edge));
             let at = Point::new(heading.x + 6.0, heading.center_y());
             let ink = paint::color(colors.ink);
-            words_in(renderer, look, &column.title, at, ink, heading.width - 18.0);
+            let start = direction::point(at, heading);
+            words_in(
+                renderer,
+                look,
+                &column.title,
+                start,
+                ink,
+                heading.width - 18.0,
+            );
             if sorted {
                 let middle = Point::new(heading.x + heading.width - 8.0, heading.center_y());
+                let middle = direction::point(middle, heading);
                 sort_mark(renderer, middle, self.sorted.1, ink);
             }
         }

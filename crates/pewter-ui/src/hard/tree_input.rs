@@ -6,6 +6,7 @@ use iced::{Event, Point, Rectangle, mouse};
 use iced_accessibility::accesskit::Action;
 
 use super::{State, TreeAsk, TreeList};
+use crate::direction::{self, right_to_left};
 
 /// Width of the strip holding a row's triangle, and of one step of depth.
 pub const INDENT: f32 = 16.0;
@@ -23,7 +24,8 @@ impl<Message> TreeList<Message> {
             return;
         };
         let triangle = area.x + f32::from(row.depth) * INDENT;
-        let on_triangle = row.open.is_some() && (triangle..triangle + INDENT).contains(&point.x);
+        let across = direction::x(point.x, area);
+        let on_triangle = row.open.is_some() && (triangle..triangle + INDENT).contains(&across);
         let what = if on_triangle {
             TreeAsk::Toggle(index)
         } else {
@@ -64,8 +66,13 @@ impl<Message> TreeList<Message> {
         let Some(index) = state.resizing else {
             return;
         };
-        let left = self.columns.heading(area, index).x;
-        self.ask(self.columns.resize(index, point.x - left), shell);
+        let heading = self.columns.heading(area, index);
+        let width = if right_to_left() {
+            heading.x + heading.width - point.x
+        } else {
+            point.x - heading.x
+        };
+        self.ask(self.columns.resize(index, width), shell);
     }
 
     /// What a key asks for, given the picked row.
@@ -76,13 +83,19 @@ impl<Message> TreeList<Message> {
         let at = self.picked;
         let last = self.rows.len().checked_sub(1)?;
         let open = self.rows.get(at).and_then(|row| row.open);
-        match named {
+        // The key pointing the way the words read opens a folder.
+        let (opens, closes) = if right_to_left() {
+            (key::Named::ArrowLeft, key::Named::ArrowRight)
+        } else {
+            (key::Named::ArrowRight, key::Named::ArrowLeft)
+        };
+        match *named {
             key::Named::ArrowUp => Some(TreeAsk::Pick(at.saturating_sub(1))),
             key::Named::ArrowDown => Some(TreeAsk::Pick((at + 1).min(last))),
             key::Named::Home => Some(TreeAsk::Pick(0)),
             key::Named::End => Some(TreeAsk::Pick(last)),
-            key::Named::ArrowRight if open == Some(false) => Some(TreeAsk::Toggle(at)),
-            key::Named::ArrowLeft if open == Some(true) => Some(TreeAsk::Toggle(at)),
+            key if key == opens && open == Some(false) => Some(TreeAsk::Toggle(at)),
+            key if key == closes && open == Some(true) => Some(TreeAsk::Toggle(at)),
             _ => None,
         }
     }

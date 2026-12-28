@@ -25,6 +25,10 @@ multi-line text box.
 
 ![Icon grids, color and date pickers, a tree list, a split view and a text box in the four looks](tests/pictures/expected/third-100.png)
 
+Every control also lays out right to left, for languages that read that way:
+
+![The third gallery page mirrored for right-to-left reading](tests/pictures/expected/right-to-left-third-100.png)
+
 The looks:
 
 | Look | What it is like |

@@ -7,6 +7,7 @@ use iced::{Event, Rectangle, mouse};
 use iced_accessibility::accesskit::{Action, ActionData};
 
 use super::{BAR, Split};
+use crate::direction::{self, right_to_left};
 use crate::hard::memory::Memory;
 
 /// How far one press of an arrow moves the bar.
@@ -38,7 +39,8 @@ impl<Message> Split<'_, Message> {
             }
             Event::Mouse(mouse::Event::CursorMoved { .. }) if memory.held => {
                 if let Some(point) = cursor.position() {
-                    self.move_to(point.x - area.x - BAR / 2.0, shell);
+                    let across = direction::x(point.x, area);
+                    self.move_to(across - area.x - BAR / 2.0, shell);
                 }
             }
             Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Left)) => {
@@ -47,10 +49,12 @@ impl<Message> Split<'_, Message> {
             Event::Keyboard(keyboard::Event::KeyPressed { key, .. }) if memory.focused => match key
             {
                 keyboard::Key::Named(key::Named::ArrowLeft) => {
-                    self.move_to(self.left - STEP, shell);
+                    let step = if right_to_left() { STEP } else { -STEP };
+                    self.move_to(self.left + step, shell);
                 }
                 keyboard::Key::Named(key::Named::ArrowRight) => {
-                    self.move_to(self.left + STEP, shell);
+                    let step = if right_to_left() { -STEP } else { STEP };
+                    self.move_to(self.left + step, shell);
                 }
                 _ => {}
             },

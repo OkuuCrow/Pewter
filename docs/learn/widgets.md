@@ -56,6 +56,22 @@ clipping box a real size. An endless one (`f32::INFINITY` or
 those numbers: it once left old words on the screen, and once made every mouse
 movement cost two hundred times as much.
 
+## Right to left
+
+`direction.rs` holds one setting for the whole program. A control keeps doing
+its sums left to right and then mirrors the result:
+
+- `flip(part, whole)` mirrors a rectangle before it is drawn.
+- `start(left, width, whole)` mirrors where a child is placed in `layout`.
+- `x(across, whole)` mirrors a mouse position before testing what it hit.
+
+Arrow keys swap too, because Left and Right mean "towards the start" and
+"towards the end" differently. Rows are flipped on screen rather than having
+their lists reversed, so the Tab key still goes in reading order.
+
+A picture such as a "back" arrow is not mirrored for you. Choose the other one
+when `right_to_left()` is true, as the date picker does.
+
 ## Testing it
 
 `tests/gallery/run.sh` uses the gallery with a virtual mouse, keyboard and

@@ -7,6 +7,7 @@ use pewter_theme::metrics;
 
 use super::input::INDENT;
 use super::{State, TreeList, TreeRow};
+use crate::direction;
 use crate::hard::menu_list::words_in;
 use crate::hard::paint;
 
@@ -21,6 +22,10 @@ fn bounds(area: Rectangle) -> Rect {
 
 /// A small triangle, pointing down when open and right when closed.
 fn triangle(renderer: &mut Renderer, middle: Point, open: bool, ink: iced::Color) {
+    let square = Rectangle::new(
+        Point::new(middle.x - 4.0, middle.y - 4.0),
+        iced::Size::new(8.0, 8.0),
+    );
     for step in 0..4u8 {
         let long = f32::from(3 - step) * 2.0 + 1.0;
         let along = f32::from(step);
@@ -39,7 +44,7 @@ fn triangle(renderer: &mut Renderer, middle: Point, open: bool, ink: iced::Color
                 height: long,
             }
         };
-        paint::fill(renderer, line, ink);
+        paint::fill(renderer, direction::flip(line, square), ink);
     }
 }
 
@@ -58,17 +63,19 @@ impl<Message> TreeList<Message> {
         let left = area.x + f32::from(row.depth) * INDENT;
         if let Some(open) = row.open {
             let middle = Point::new(left + INDENT / 2.0, area.center_y());
-            triangle(renderer, middle, open, ink);
+            triangle(renderer, direction::point(middle, area), open, ink);
         }
         let at = Point::new(left + INDENT + 2.0, area.center_y());
         let room = match self.columns.list.first() {
             Some(first) => first.width - (at.x - area.x),
             None => area.width - (at.x - area.x),
         };
+        let at = direction::point(at, area);
         words_in(renderer, &self.look, &row.name, at, ink, room);
         for (index, cell) in row.cells.iter().enumerate() {
             let column = self.columns.heading(area, index + 1);
             let at = Point::new(column.x + 6.0, area.center_y());
+            let at = direction::point(at, column);
             words_in(renderer, &self.look, cell, at, ink, column.width - 8.0);
         }
     }

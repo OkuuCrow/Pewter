@@ -10,7 +10,7 @@
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use iced::Rectangle;
+use iced::{Point, Rectangle};
 
 static RIGHT_TO_LEFT: AtomicBool = AtomicBool::new(false);
 
@@ -42,4 +42,17 @@ pub fn start(left: f32, width: f32, whole: f32) -> f32 {
     } else {
         left
     }
+}
+
+/// A position across, mirrored within `whole` when reading right to left.
+pub fn x(across: f32, whole: Rectangle) -> f32 {
+    if right_to_left() {
+        whole.x + whole.x + whole.width - across
+    } else {
+        across
+    }
+}
+
+pub fn point(at: Point, whole: Rectangle) -> Point {
+    Point::new(x(at.x, whole), at.y)
 }

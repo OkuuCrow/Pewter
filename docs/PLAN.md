@@ -49,7 +49,10 @@ does not try every control all three ways.
       alert does not yet block its window or answer Enter and Escape)
 - [x] Drag ghost, rubber band selection (in icon grids; dropping is left to the
       app)
-- [ ] Right-to-left layout for every control
+- [x] Right-to-left layout for every control (mirrored and tested; the
+      multi-line text box still starts its lines on the left, because the
+      toolkit's editor cannot align them; no right-to-left language has been
+      typed into it)
 - [x] Pictures of the gallery at 100, 125, 150 and 200%, compared by
       `tests/pictures/run.sh` (made and checked on Fedora; not run in CI, and not
       tried on the other distributions)

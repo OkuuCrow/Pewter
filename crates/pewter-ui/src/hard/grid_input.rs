@@ -6,6 +6,7 @@ use iced::{Event, Point, Rectangle, mouse};
 use iced_accessibility::accesskit::Action;
 
 use super::{Cell, Choice, Drag, Grid, State};
+use crate::direction::right_to_left;
 use crate::hard::paint;
 
 /// How far the mouse must move before a press becomes a drag.
@@ -43,6 +44,8 @@ impl<Message> Grid<Message> {
         let last = (0..self.cells.len()).rev().find(filled)?;
         let at = self.current().unwrap_or(first);
         let to = match named {
+            key::Named::ArrowLeft if right_to_left() => at + 1,
+            key::Named::ArrowRight if right_to_left() => at.saturating_sub(1),
             key::Named::ArrowLeft => at.saturating_sub(1),
             key::Named::ArrowRight => at + 1,
             key::Named::ArrowUp => at.checked_sub(self.columns)?,

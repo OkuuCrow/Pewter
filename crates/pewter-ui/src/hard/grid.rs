@@ -12,6 +12,7 @@ use iced_accessibility::A11yTree;
 use pewter_theme::{Color, Look};
 
 use super::memory::Memory;
+use crate::direction::right_to_left;
 
 #[path = "grid_draw.rs"]
 mod draw;
@@ -123,7 +124,11 @@ impl<Message> Grid<Message> {
     /// Where square number `index` is, in a grid whose corner is at `origin`.
     fn cell_area(&self, origin: Point, index: usize) -> Rectangle {
         let size = self.cell_size();
-        let column = (index % self.columns) as f32;
+        let mut column = index % self.columns;
+        if right_to_left() {
+            column = self.columns - 1 - column;
+        }
+        let column = column as f32;
         let row = (index / self.columns) as f32;
         let corner = Point::new(origin.x + column * size.width, origin.y + row * size.height);
         Rectangle::new(corner, size)

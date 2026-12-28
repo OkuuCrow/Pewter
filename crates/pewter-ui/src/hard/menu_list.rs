@@ -12,6 +12,7 @@ use pewter_theme::{Look, metrics};
 
 use super::menu_math::{self as math, is_divider};
 use super::paint;
+use crate::direction::{self, right_to_left};
 use crate::fonts;
 
 pub const WIDTH: f32 = 180.0;
@@ -48,7 +49,13 @@ fn place(anchor: Rectangle, height: f32, screen: Size) -> Rectangle {
     } else {
         below
     };
-    let x = anchor.x.min(screen.width - WIDTH).max(0.0);
+    // A menu lines up with the side of its button that reading starts from.
+    let start = if right_to_left() {
+        anchor.x + anchor.width - WIDTH
+    } else {
+        anchor.x
+    };
+    let x = start.min(screen.width - WIDTH).max(0.0);
     Rectangle::new(Point::new(x, y), Size::new(WIDTH, height))
 }
 
@@ -98,7 +105,7 @@ impl<Message> MenuList<'_, Message> {
             renderer,
             self.look,
             item,
-            Point::new(left, row.center_y()),
+            direction::point(Point::new(left, row.center_y()), row),
             ink,
         );
         if self.checked == Some(index) {
@@ -106,7 +113,7 @@ impl<Message> MenuList<'_, Message> {
                 Point::new(row.x + 6.0, (row.center_y() - 3.0).round()),
                 Size::new(6.0, 6.0),
             );
-            paint::rounded(renderer, dot, 3.0, ink, None);
+            paint::rounded(renderer, direction::flip(dot, row), 3.0, ink, None);
         }
     }
 }
@@ -133,14 +140,22 @@ pub fn words_in(
         size: style.size.into(),
         line_height: text::LineHeight::default(),
         font: style.font,
-        align_x: text::Alignment::Default,
+        // Reading right to left, `at` is where the words end.
+        align_x: if right_to_left() {
+            text::Alignment::Right
+        } else {
+            text::Alignment::Default
+        },
         align_y: alignment::Vertical::Center,
         shaping: text::Shaping::Advanced,
         wrapping: text::Wrapping::None,
         ellipsize: text::Ellipsize::default(),
     };
     let clip = Rectangle::new(
-        Point::new(at.x, at.y - metrics::MENU_ITEM_HEIGHT / 2.0),
+        Point::new(
+            if right_to_left() { at.x - width } else { at.x },
+            at.y - metrics::MENU_ITEM_HEIGHT / 2.0,
+        ),
         Size::new(width.max(0.0), metrics::MENU_ITEM_HEIGHT),
     );
     renderer.fill_text(line, at, ink, clip);

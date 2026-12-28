@@ -13,6 +13,7 @@ use pewter_theme::Look;
 
 use super::memory::Memory;
 use super::paint;
+use crate::direction;
 
 #[path = "split_input.rs"]
 mod input;
@@ -53,11 +54,12 @@ impl<'a, Message> Split<'a, Message> {
     }
 
     fn bar(&self, area: Rectangle) -> Rectangle {
-        Rectangle {
+        let bar = Rectangle {
             x: area.x + self.left,
             width: BAR,
             ..area
-        }
+        };
+        direction::flip(bar, area)
     }
 }
 
@@ -96,6 +98,7 @@ impl<Message> Widget<Message, Theme, Renderer> for Split<'_, Message> {
             .map(|((pane, tree), (x, width))| {
                 let room = layout::Limits::new(Size::ZERO, Size::new(width, self.size.height));
                 let node = pane.as_widget_mut().layout(tree, renderer, &room);
+                let x = direction::start(x, width, self.size.width);
                 node.move_to(Point::new(x, 0.0))
             })
             .collect();

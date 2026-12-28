@@ -529,12 +529,75 @@ if not settles(lambda: find("Click me", "check box"), seconds=90):
 pause()
 send_mouse(move_to(600, 750))
 
-for test in (check_label, check_disabled, check_checkbox, check_slider, check_stepper, check_tabs_and_triangle,
+def check_right_to_left():
+    fonts, looks = find("Fonts", "page tab"), find("Looks", "page tab")
+    check("right to left: the first tab is on the right", box(looks).x > box(fonts).x)
+    looks.get_component_iface().grab_focus()
+    pause()
+    key("Left")
+    check("right to left: Left picks the next tab",
+          settles(lambda: has(fonts, Atspi.StateType.SELECTED)))
+
+    slider = find("Volume", "slider")
+    click(slider, across=0.02)
+    check("right to left: the left end of a slider is the most",
+          settles(lambda: value(slider) == 100))
+    slider.get_component_iface().grab_focus()
+    pause()
+    key("Right")
+    check("right to left: Right goes down", settles(lambda: value(slider) == 90))
+
+    click(find("Third page", "toggle button"))
+    check("right to left: the third page opens",
+          settles(lambda: find("Files", "list box") is not None))
+    click(find("Notes", "list item"))
+    key("Left")
+    check("right to left: Left picks the next icon", settles(lambda: chosen("Games")))
+
+    click(find("Documents, ", "tree item"))
+    key("Right")
+    check("right to left: Right closes a folder",
+          settles(lambda: not has_item("Recipe, 3 KB")))
+    key("Left")
+    check("right to left: Left opens it", settles(lambda: has_item("Recipe, 3 KB")))
+    click(find("Documents, ", "tree item"), across=0.98)
+    check("right to left: the triangle is on the right",
+          settles(lambda: not has_item("Recipe, 3 KB")))
+
+    bar = find("Divider", "separator")
+    start = value(bar)
+    bar.get_component_iface().grab_focus()
+    pause()
+    key("Left")
+    check("right to left: Left widens the first pane", settles(lambda: value(bar) == start + 10))
+
+    click(find("Second page", "toggle button"))
+    settles(lambda: find("Lines", "scroll bar") is not None)
+    lines = find("Lines", "scroll bar")
+    check("right to left: the scroll bar is left of the words",
+          settles(lambda: box(lines).x < box(find("Line number 1", "label")).x))
+    click(lines, down=1 - 8 / box(lines).height)
+    check("right to left: its arrow still scrolls", settles(lambda: value(lines) == 21))
+
+
+def has_item(name):
+    try:
+        find(name, "tree item")
+    except LookupError:
+        return False
+    return True
+
+
+tests = (check_label, check_disabled, check_checkbox, check_slider, check_stepper, check_tabs_and_triangle,
              check_tab_arrows,
              check_tab_key, check_group, check_text_fields, check_list,
              show_second_page, check_scroll, check_menus, check_hover, check_frames, check_icon_button,
              check_pickers, check_tree, check_columns, check_split,
-             check_text_area, check_rubber_band):
+             check_text_area, check_rubber_band)
+if sys.argv[2:] == ["rtl"]:
+    tests = (check_right_to_left,)
+
+for test in tests:
     try:
         test()
     except Exception as error:

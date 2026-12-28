@@ -21,6 +21,7 @@ use pewter_theme::{Look, metrics};
 use super::memory::Memory;
 use super::scroll_bar::{Bar, Part};
 use super::scroll_math::Sizes;
+use crate::direction;
 
 #[path = "scroll_input.rs"]
 mod input;
@@ -58,10 +59,11 @@ impl<'a, Message> ScrollView<'a, Message> {
 
 /// The part of the view that shows content: everything left of the bar.
 fn window_of(area: Rectangle) -> Rectangle {
-    Rectangle {
+    let left = Rectangle {
         width: (area.width - metrics::SCROLL_BAR).max(0.0),
         ..area
-    }
+    };
+    direction::flip(left, area)
 }
 
 /// The mouse, but only while it is over the part that shows content.
@@ -129,8 +131,9 @@ impl<Message> Widget<Message, Theme, Renderer> for ScrollView<'_, Message> {
         let state = tree.state.downcast_mut::<State>();
         let furthest = (size.height - self.height).max(0.0);
         state.offset = state.offset.clamp(0.0, furthest);
-        let content = content.move_to(Point::new(0.0, -state.offset));
         let outer = Size::new(size.width + metrics::SCROLL_BAR, self.height);
+        let left = direction::start(0.0, size.width, outer.width);
+        let content = content.move_to(Point::new(left, -state.offset));
         layout::Node::with_children(outer, vec![content])
     }
 

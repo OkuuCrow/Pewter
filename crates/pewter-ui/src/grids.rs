@@ -4,7 +4,8 @@ use iced::Element;
 use iced::widget::{Column, Row};
 use pewter_theme::{Color, Look};
 
-use crate::controls::{icon_button, label};
+use crate::controls::{icon_button, label, reading_order};
+use crate::direction::right_to_left;
 use crate::glyphs;
 use crate::hard::date_math::Month;
 use crate::hard::grid::{Cell, Choice, Grid};
@@ -89,12 +90,24 @@ pub fn date_picker<'a, Message: Clone + 'a>(
     // Always six weeks, so the picker does not change height between months.
     cells.resize(49, Cell::Blank);
     let square = picked.map(|day| before + usize::from(day.saturating_sub(1)));
+    // "Earlier" points back the way the words come from.
+    let (back, forward) = if right_to_left() {
+        (glyphs::FORWARD, glyphs::BACK)
+    } else {
+        (glyphs::BACK, glyphs::FORWARD)
+    };
     let header = Row::new()
-        .push(icon_button(look, "Earlier month", glyphs::BACK).on_press(on_month(month.previous())))
-        .push(icon_button(look, "Later month", glyphs::FORWARD).on_press(on_month(month.next())))
+        .push(icon_button(look, "Earlier month", back).on_press(on_month(month.previous())))
+        .push(icon_button(look, "Later month", forward).on_press(on_month(month.next())))
         .push(label(look, &month.name()))
         .spacing(6)
         .align_y(iced::Center);
+    let header = reading_order(header.into());
+    let side = if right_to_left() {
+        iced::Right
+    } else {
+        iced::Left
+    };
     Column::new()
         .push(header)
         .push(Grid::new(
@@ -108,6 +121,7 @@ pub fn date_picker<'a, Message: Clone + 'a>(
             },
         ))
         .spacing(6)
+        .align_x(side)
         .into()
 }
 
