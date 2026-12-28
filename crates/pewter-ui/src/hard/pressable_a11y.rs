@@ -16,6 +16,10 @@ fn role_and_state(kind: Kind) -> (Role, Option<Toggled>) {
         Kind::Checkbox(Check::On) => (Role::CheckBox, Some(Toggled::True)),
         Kind::Checkbox(Check::Mixed) => (Role::CheckBox, Some(Toggled::Mixed)),
         Kind::Radio(picked) => (Role::RadioButton, Some(Toggled::from(picked))),
+        Kind::Tab(_) => (Role::Tab, None),
+        // AccessKit's Linux adapter does not report "expanded", so open and
+        // closed are also reported as pressed and not pressed.
+        Kind::Disclosure(open) => (Role::Button, Some(Toggled::from(open))),
     }
 }
 
@@ -29,6 +33,11 @@ pub fn describe(id: &Id, kind: Kind, name: &str, enabled: bool, area: Rectangle)
         f64::from(area.x + area.width),
         f64::from(area.y + area.height),
     ));
+    match kind {
+        Kind::Tab(chosen) => node.set_selected(chosen),
+        Kind::Disclosure(open) => node.set_expanded(open),
+        _ => {}
+    }
     if let Some(toggled) = toggled {
         node.set_toggled(toggled);
     }

@@ -2,23 +2,35 @@
 // looks. It is how you check by eye that a control is right.
 
 use pewter_ui::{
-    BuiltInLook, Check, Element, Look, Preview, button, checkbox, column, default_button, label,
-    panel, progress_bar, radio, row, toggle_button,
+    BuiltInLook, Check, Element, Limits, Look, Preview, button, checkbox, column, default_button,
+    disclosure, group_box, label, panel, progress_bar, radio, row, slider, stepper, tab,
+    tick_slider, toggle_button,
 };
 
 const WINDOW_WIDTH: f32 = 1200.0;
-const WINDOW_HEIGHT: f32 = 500.0;
+const WINDOW_HEIGHT: f32 = 760.0;
+const PERCENT: Limits = Limits {
+    min: 0.0,
+    max: 100.0,
+    step: 10.0,
+};
 
 struct Gallery {
     looks: Vec<Look>,
     presses: u32,
     checked: bool,
+    volume: f32,
+    page: usize,
+    open: bool,
 }
 
 #[derive(Debug, Clone)]
 enum Message {
     Pressed,
     ToggleChecked,
+    SetVolume(f32),
+    ShowPage(usize),
+    ToggleOpen,
 }
 
 fn start() -> Gallery {
@@ -33,6 +45,9 @@ fn start() -> Gallery {
         looks,
         presses: 0,
         checked: true,
+        volume: 60.0,
+        page: 0,
+        open: false,
     }
 }
 
@@ -40,6 +55,9 @@ fn update(gallery: &mut Gallery, message: Message) {
     match message {
         Message::Pressed => gallery.presses += 1,
         Message::ToggleChecked => gallery.checked = !gallery.checked,
+        Message::SetVolume(volume) => gallery.volume = volume,
+        Message::ShowPage(page) => gallery.page = page,
+        Message::ToggleOpen => gallery.open = !gallery.open,
     }
 }
 
@@ -105,11 +123,54 @@ fn marks<'a>(look: &Look, checked: bool) -> Vec<Element<'a, Message>> {
     ]
 }
 
+fn tabs<'a>(look: &Look, page: usize) -> Element<'a, Message> {
+    let mut shown = Vec::new();
+    for (index, name) in ["Looks", "Fonts", "Sounds"].into_iter().enumerate() {
+        let control = tab(look, name, index == page).on_press(Message::ShowPage(index));
+        shown.push(control.into());
+    }
+    row(shown)
+}
+
+fn numbers<'a>(look: &Look, volume: f32) -> Element<'a, Message> {
+    let items = vec![
+        slider(look, "Volume", volume, PERCENT)
+            .on_change(Message::SetVolume)
+            .into(),
+        tick_slider(look, "Balance", volume, PERCENT)
+            .on_change(Message::SetVolume)
+            .into(),
+        slider(look, "Locked", 30.0, PERCENT).into(),
+        row(vec![
+            label(look, &format!("{volume} percent")),
+            stepper(look, "Volume steps", volume, PERCENT)
+                .on_change(Message::SetVolume)
+                .into(),
+        ]),
+    ];
+    group_box(look, "Sound", column(items))
+}
+
+fn details<'a>(look: &Look, open: bool) -> Element<'a, Message> {
+    let mut items = vec![
+        disclosure(look, "More details", open)
+            .on_press(Message::ToggleOpen)
+            .into(),
+    ];
+    if open {
+        items.push(label(look, "Here they are."));
+    }
+    column(items)
+}
+
 fn one_look<'a>(gallery: &Gallery, look: &Look) -> Element<'a, Message> {
     let mut items = vec![label(look, &look.name)];
     items.extend(buttons(look, gallery.presses));
     items.extend(marks(look, gallery.checked));
     items.push(progress_bar(look, "Copying", 0.7));
+    items.push(tabs(look, gallery.page));
+    items.push(numbers(look, gallery.volume));
+    items.push(details(look, gallery.open));
     panel(look, column(items))
 }
 

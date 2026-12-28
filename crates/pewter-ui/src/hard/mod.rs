@@ -2,6 +2,10 @@
 // to implement a widget. Read docs/learn/widgets.md before changing it.
 
 pub mod app;
+pub mod group_box;
+pub mod memory;
 pub mod paint;
 pub mod pressable;
 pub mod progress;
+pub mod range;
+pub mod range_math;

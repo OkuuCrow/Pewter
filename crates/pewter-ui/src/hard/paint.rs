@@ -6,6 +6,7 @@
 
 use iced::advanced::Renderer as _;
 use iced::advanced::renderer::Quad;
+use iced::border::Radius;
 use iced::{Border, Color, Rectangle, Renderer};
 use pewter_theme::Color as ThemeColor;
 
@@ -36,10 +37,21 @@ pub fn rounded(
     fill_color: Color,
     outline: Option<Color>,
 ) {
+    shaped(renderer, area, radius.into(), fill_color, outline);
+}
+
+/// Like `rounded`, with a different radius for each corner.
+pub fn shaped(
+    renderer: &mut Renderer,
+    area: Rectangle,
+    radius: Radius,
+    fill_color: Color,
+    outline: Option<Color>,
+) {
     let border = Border {
         color: outline.unwrap_or(Color::TRANSPARENT),
         width: if outline.is_some() { 1.0 } else { 0.0 },
-        radius: radius.into(),
+        radius,
     };
     let quad = Quad {
         bounds: area,

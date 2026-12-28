@@ -6,9 +6,12 @@ use iced::widget::text;
 use iced::{Element, Point, Rectangle, Renderer, Size};
 use pewter_theme::{Look, metrics};
 
-use super::{Check, Kind};
+use super::Kind;
 use crate::fonts;
 use crate::hard::paint;
+
+#[path = "pressable_marks.rs"]
+mod marks;
 
 /// Space between a checkbox or radio and its words.
 const MARK_GAP: f32 = 6.0;
@@ -24,6 +27,14 @@ pub struct Shown {
     pub enabled: bool,
 }
 
+/// Controls drawn as a small mark with words beside it.
+fn has_mark(kind: Kind) -> bool {
+    matches!(
+        kind,
+        Kind::Checkbox(_) | Kind::Radio(_) | Kind::Disclosure(_)
+    )
+}
+
 /// The control's name as a text element, grayed out if disabled.
 pub fn words<'a, Message: 'a>(
     look: &Look,
@@ -31,8 +42,7 @@ pub fn words<'a, Message: 'a>(
     name: &str,
     enabled: bool,
 ) -> Element<'a, Message> {
-    let is_mark = matches!(kind, Kind::Checkbox(_) | Kind::Radio(_));
-    let style = if is_mark {
+    let style = if has_mark(kind) {
         fonts::body(look)
     } else {
         fonts::heading(look)
@@ -53,7 +63,7 @@ pub fn words<'a, Message: 'a>(
 /// Works out the control's size and where the words go inside it.
 pub fn arrange(kind: Kind, words: layout::Node) -> layout::Node {
     let text_size = words.size();
-    if matches!(kind, Kind::Checkbox(_) | Kind::Radio(_)) {
+    if has_mark(kind) {
         let height = text_size.height.max(metrics::CHECKBOX);
         let left = metrics::CHECKBOX + MARK_GAP;
         let size = Size::new(left + text_size.width, height);
@@ -85,8 +95,10 @@ pub fn control(renderer: &mut Renderer, look: &Look, kind: Kind, shown: Shown, a
             };
             button_face(renderer, look, shown, area);
         }
-        Kind::Checkbox(check) => checkbox(renderer, look, shown, area, check),
-        Kind::Radio(picked) => radio(renderer, look, shown, area, picked),
+        Kind::Checkbox(check) => marks::checkbox(renderer, look, shown, area, check),
+        Kind::Radio(picked) => marks::radio(renderer, look, shown, area, picked),
+        Kind::Disclosure(open) => marks::triangle(renderer, look, shown, area, open),
+        Kind::Tab(chosen) => tab(renderer, look, shown, area, chosen),
     }
 }
 
@@ -150,111 +162,32 @@ fn default_button(renderer: &mut Renderer, look: &Look, shown: Shown, area: Rect
     button_face(renderer, look, shown, paint::shrink(area, RING_SPACE));
 }
 
-/// The square or circle at the left of a checkbox or radio.
-fn mark_area(area: Rectangle) -> Rectangle {
-    Rectangle {
-        x: area.x,
-        y: (area.y + (area.height - metrics::CHECKBOX) / 2.0).round(),
-        width: metrics::CHECKBOX,
-        height: metrics::CHECKBOX,
-    }
-}
-
-fn mark_fill(look: &Look, shown: Shown) -> iced::Color {
+/// A tab is rounded on top only. The chosen one has the page's color; the
+/// others are darker, so they look further back.
+fn tab(renderer: &mut Renderer, look: &Look, shown: Shown, area: Rectangle, chosen: bool) {
     let colors = look.colors;
-    if shown.pressed {
-        paint::color(colors.face2)
-    } else if shown.enabled {
-        paint::color(colors.paper)
+    let face = if chosen || shown.hover {
+        colors.face
     } else {
-        paint::color(colors.face)
-    }
-}
-
-fn mark_outline(look: &Look, shown: Shown) -> iced::Color {
-    let colors = look.colors;
-    let wanted = if shown.focused {
+        colors.face2
+    };
+    let edge = paint::color(if shown.focused {
         colors.accent
-    } else if shown.enabled {
+    } else {
         colors.edge
-    } else {
-        look.disabled_ink()
-    };
-    paint::color(wanted)
-}
-
-fn checkbox(renderer: &mut Renderer, look: &Look, shown: Shown, area: Rectangle, check: Check) {
-    let square = mark_area(area);
-    paint::rounded(
-        renderer,
-        square,
-        0.0,
-        mark_fill(look, shown),
-        Some(mark_outline(look, shown)),
-    );
-    if shown.focused {
-        let ring = paint::shrink(square, -2.0);
-        let color = paint::color(look.colors.accent);
-        paint::bevel(renderer, ring, 0.0, color, color);
-    }
-    let ink = paint::color(if shown.enabled {
-        look.colors.ink
-    } else {
-        look.disabled_ink()
     });
-    let dot = |x: f32, y: f32| Rectangle {
-        x: square.x + x,
-        y: square.y + y,
-        width: 2.0,
-        height: 3.0,
+    let corners = iced::border::Radius {
+        top_left: 7.0,
+        top_right: 7.0,
+        bottom_right: 0.0,
+        bottom_left: 0.0,
     };
-    match check {
-        Check::Off => {}
-        Check::Mixed => {
-            let dash = Rectangle {
-                x: square.x + 3.0,
-                y: square.y + 5.5,
-                width: 7.0,
-                height: 2.0,
-            };
-            paint::fill(renderer, dash, ink);
-        }
-        Check::On => {
-            // A tick made of small steps, so it stays crisp.
-            let steps = [
-                (2.0, 5.0),
-                (3.0, 6.0),
-                (4.0, 7.0),
-                (5.0, 6.0),
-                (6.0, 5.0),
-                (7.0, 4.0),
-                (8.0, 3.0),
-                (9.0, 2.0),
-            ];
-            for (x, y) in steps {
-                paint::fill(renderer, dot(x, y), ink);
-            }
-        }
-    }
-}
-
-fn radio(renderer: &mut Renderer, look: &Look, shown: Shown, area: Rectangle, picked: bool) {
-    let circle = mark_area(area);
-    let round = metrics::CHECKBOX / 2.0;
-    paint::rounded(
-        renderer,
-        circle,
-        round,
-        mark_fill(look, shown),
-        Some(mark_outline(look, shown)),
-    );
-    if picked {
-        let dot = paint::shrink(circle, 3.0);
-        let color = if shown.enabled {
-            look.colors.accent
-        } else {
-            look.disabled_ink()
-        };
-        paint::rounded(renderer, dot, round, paint::color(color), None);
+    paint::shaped(renderer, area, corners, paint::color(face), Some(edge));
+    let inside = paint::shrink(area, 1.0);
+    let (hi, lo) = (paint::color(colors.hi), paint::color(colors.lo));
+    paint::bevel(renderer, inside, 4.0, hi, lo);
+    if shown.focused {
+        let ring = paint::shrink(area, 3.0);
+        paint::bevel(renderer, ring, 0.0, edge, edge);
     }
 }

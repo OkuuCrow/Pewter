@@ -1,5 +1,5 @@
 // One widget for everything you can click: push buttons, default buttons,
-// toggles, checkboxes, and radios. They share the hard parts, so those are
+// toggles, checkboxes, radios, tabs, and disclosure triangles. They share the hard parts, so those are
 // written once:
 //
 // - Mouse: a click counts only if the button is released over the control.
@@ -7,20 +7,19 @@
 // - Screen readers: the control describes itself (name, role, state) and can be
 //   pressed by the reader.
 //
-// The toolkit throws widgets away and rebuilds them often. Anything that must
-// survive (is it held down? focused? what is its ID?) is kept in `Memory`, which
-// the toolkit stores for us between rebuilds. If the ID were stored in the
-// widget instead, a screen reader's "press" would miss.
+// The toolkit rebuilds widgets often. What must survive is in memory.rs.
 //
 // Drawing is in pressable_draw.rs.
 
-use iced::advanced::widget::{Id, Operation, Tree, operation, tree};
+use iced::advanced::widget::{Operation, Tree, tree};
 use iced::advanced::{Clipboard, Layout, Shell, Widget, layout, renderer};
-use iced::keyboard::{self, key};
+use iced::keyboard;
 use iced::{Element, Event, Length, Rectangle, Renderer, Size, Theme, mouse};
 use iced_accessibility::A11yTree;
 use iced_accessibility::accesskit::Action;
 use pewter_theme::Look;
+
+use super::memory::{Memory, is_press_key};
 
 #[path = "pressable_a11y.rs"]
 mod a11y;
@@ -42,6 +41,10 @@ pub enum Kind {
     Toggle(bool),
     Checkbox(Check),
     Radio(bool),
+    /// A tab at the top of a page. True for the page being shown.
+    Tab(bool),
+    /// A triangle that shows or hides what is under it. True when open.
+    Disclosure(bool),
 }
 
 /// Forces a control to look a certain way. Only the gallery and picture tests
@@ -51,26 +54,6 @@ pub enum Preview {
     Hover,
     Pressed,
     Focused,
-}
-
-struct Memory {
-    id: Id,
-    held: bool,
-    focused: bool,
-}
-
-impl operation::Focusable for Memory {
-    fn is_focused(&self) -> bool {
-        self.focused
-    }
-
-    fn focus(&mut self) {
-        self.focused = true;
-    }
-
-    fn unfocus(&mut self) {
-        self.focused = false;
-    }
 }
 
 pub struct Pressable<'a, Message> {
@@ -142,13 +125,7 @@ impl<Message: Clone> Pressable<'_, Message> {
     }
 
     fn handle_key(&self, memory: &Memory, pressed: &keyboard::Key, shell: &mut Shell<'_, Message>) {
-        // The space bar arrives as a typed character, not as a named key.
-        let is_press_key = match pressed {
-            keyboard::Key::Named(key::Named::Enter) => true,
-            keyboard::Key::Character(typed) => typed.as_str() == " ",
-            _ => false,
-        };
-        if memory.focused && is_press_key {
+        if memory.focused && is_press_key(pressed) {
             self.press(shell);
         }
     }
@@ -160,11 +137,7 @@ impl<Message: Clone> Widget<Message, Theme, Renderer> for Pressable<'_, Message>
     }
 
     fn state(&self) -> tree::State {
-        tree::State::new(Memory {
-            id: Id::unique(),
-            held: false,
-            focused: false,
-        })
+        tree::State::new(Memory::new())
     }
 
     fn children(&self) -> Vec<Tree> {
@@ -228,6 +201,11 @@ impl<Message: Clone> Widget<Message, Theme, Renderer> for Pressable<'_, Message>
             }
             Event::Keyboard(keyboard::Event::KeyPressed { key, .. }) => {
                 self.handle_key(memory, key, shell);
+            }
+            // A screen reader moving keyboard focus, here or somewhere else.
+            Event::A11y(target, request) if request.action == Action::Focus => {
+                memory.focused = *target == memory.id && self.on_press.is_some();
+                shell.request_redraw();
             }
             // A screen reader pressing this control.
             Event::A11y(target, request)

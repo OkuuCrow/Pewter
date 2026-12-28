@@ -53,6 +53,16 @@ pub struct Colors {
 const DISABLED_STRENGTH: f32 = 0.65;
 
 impl Look {
+    /// The color for a thin frame drawn on the gray face. Usually the soft
+    /// shadow color, but a flat look has none that shows, so it uses the edge.
+    pub fn frame_ink(&self) -> Color {
+        if self.colors.lo.contrast_with(self.colors.face) < 1.2 {
+            self.colors.edge
+        } else {
+            self.colors.lo
+        }
+    }
+
     /// The color for the words and outlines of a disabled control. It is faded,
     /// but must stay visible in every look.
     pub fn disabled_ink(&self) -> Color {
@@ -138,6 +148,15 @@ mod tests {
             let normal = look.colors.ink.contrast_with(look.colors.face);
             assert!(faded >= 2.0, "{}: {faded}", look.name);
             assert!(faded < normal * 0.6, "{}: not faded enough", look.name);
+        }
+    }
+
+    #[test]
+    fn frames_can_be_seen_in_every_look() {
+        for built_in in BuiltInLook::ALL {
+            let look = built_in.load().unwrap();
+            let contrast = look.frame_ink().contrast_with(look.colors.face);
+            assert!(contrast >= 1.2, "{}: {contrast}", look.name);
         }
     }
 

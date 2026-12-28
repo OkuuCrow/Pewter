@@ -6,9 +6,12 @@ use iced::{Element, Length};
 use pewter_theme::Look;
 
 use crate::fonts;
+use crate::hard::group_box::GroupBox;
 use crate::hard::paint;
 use crate::hard::pressable::{Check, Kind, Pressable};
 use crate::hard::progress::ProgressBar;
+use crate::hard::range::{Range, Style};
+use crate::hard::range_math::Limits;
 
 /// A push button. It is disabled until `.on_press(..)` is added.
 pub fn button<'a, Message: 'a>(look: &Look, name: &str) -> Pressable<'a, Message> {
@@ -31,6 +34,40 @@ pub fn checkbox<'a, Message: 'a>(look: &Look, name: &str, check: Check) -> Press
 
 pub fn radio<'a, Message: 'a>(look: &Look, name: &str, picked: bool) -> Pressable<'a, Message> {
     Pressable::new(look, Kind::Radio(picked), name)
+}
+
+/// One tab of a row of tabs. `chosen` is true for the page being shown.
+pub fn tab<'a, Message: 'a>(look: &Look, name: &str, chosen: bool) -> Pressable<'a, Message> {
+    Pressable::new(look, Kind::Tab(chosen), name)
+}
+
+/// A triangle with words, for showing and hiding what is under it.
+pub fn disclosure<'a, Message: 'a>(look: &Look, name: &str, open: bool) -> Pressable<'a, Message> {
+    Pressable::new(look, Kind::Disclosure(open), name)
+}
+
+/// A slider. It is disabled until `.on_change(..)` is added.
+pub fn slider<Message>(look: &Look, name: &str, value: f32, limits: Limits) -> Range<Message> {
+    Range::new(look, Style::Slider, name, value, limits)
+}
+
+/// A slider with a mark under each step.
+pub fn tick_slider<Message>(look: &Look, name: &str, value: f32, limits: Limits) -> Range<Message> {
+    Range::new(look, Style::SliderWithTicks, name, value, limits)
+}
+
+/// Two small arrows that count up and down. Show the number beside it.
+pub fn stepper<Message>(look: &Look, name: &str, value: f32, limits: Limits) -> Range<Message> {
+    Range::new(look, Style::Stepper, name, value, limits)
+}
+
+/// A titled frame around related controls.
+pub fn group_box<'a, Message: 'a>(
+    look: &Look,
+    name: &str,
+    content: Element<'a, Message>,
+) -> Element<'a, Message> {
+    GroupBox::new(look, name, content).into()
 }
 
 /// A progress bar. `done` runs from 0.0 (nothing) to 1.0 (finished).
