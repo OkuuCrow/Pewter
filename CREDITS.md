@@ -10,4 +10,12 @@ Source: https://github.com/google/fonts
 
 ## Code
 
-Nothing has been copied from another project yet.
+Patched copies of two libraries are in `vendor/`. Each has a `PEWTER-PATCH.md`
+saying what was changed, and keeps its original license.
+
+- `vendor/iced_winit`, from https://github.com/pop-os/iced (MIT)
+- `vendor/accesskit_unix`, from https://github.com/wash2/accesskit (MIT or
+  Apache-2.0)
+
+The drag and drop widget in `spikes/toolkit/src/drag.rs` follows the approach
+used by libcosmic (https://github.com/pop-os/libcosmic, MPL-2.0).
