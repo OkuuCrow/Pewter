@@ -25,7 +25,7 @@ does not try every control all three ways.
 - [x] Button, default button, toggle button
 - [x] Checkbox (with mixed state), radio button
 - [x] Progress bar
-- [x] Slider (plain and with ticks), stepper (no repeat while held yet)
+- [x] Slider (plain and with ticks), stepper (repeats while held)
 - [x] Disclosure triangle
 - [x] Group box
 - [x] Tabs joined to their page

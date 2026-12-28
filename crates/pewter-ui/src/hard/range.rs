@@ -5,14 +5,18 @@
 // The widget never stores the number. The app owns it, passes it in on every
 // redraw, and gets a message when the user asks for a different one.
 //
+// Holding a stepper's arrow keeps counting: after a short wait, then steadily.
+//
 // Keyboard: arrows move one step, Home and End jump to the limits. Screen
 // readers can read the number and set it. Drawing is in range_draw.rs and the
 // arithmetic is in range_math.rs.
 
+use std::time::{Duration, Instant};
+
 use iced::advanced::widget::{Operation, Tree, tree};
 use iced::advanced::{Clipboard, Layout, Shell, Widget, layout, renderer};
 use iced::keyboard::{self, key};
-use iced::{Element, Event, Length, Rectangle, Renderer, Size, Theme, mouse};
+use iced::{Element, Event, Length, Rectangle, Renderer, Size, Theme, mouse, window};
 use iced_accessibility::accesskit::{Action, ActionData, Node, Rect, Role};
 use iced_accessibility::{A11yNode, A11yTree};
 use pewter_theme::Look;
@@ -22,6 +26,11 @@ use super::range_math::Limits;
 
 #[path = "range_draw.rs"]
 mod draw;
+
+/// How long an arrow must be held before it starts repeating.
+const FIRST_REPEAT: Duration = Duration::from_millis(400);
+/// The time between repeats after that.
+const NEXT_REPEAT: Duration = Duration::from_millis(90);
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Style {
@@ -103,15 +112,48 @@ impl<Message> Range<Message> {
                 if memory.held {
                     self.press_at(cursor, area, shell);
                 }
+                if memory.held && self.style == Style::Stepper {
+                    let first = Instant::now() + FIRST_REPEAT;
+                    memory.repeat_at = Some(first);
+                    shell.request_redraw_at(first);
+                }
             }
             // Dragging keeps working after the mouse leaves the slider.
             mouse::Event::CursorMoved { .. } if memory.held && self.style != Style::Stepper => {
                 self.press_at(cursor, area, shell);
             }
-            mouse::Event::ButtonReleased(mouse::Button::Left) => memory.held = false,
+            mouse::Event::ButtonReleased(mouse::Button::Left) => {
+                memory.held = false;
+                memory.repeat_at = None;
+            }
             _ => {}
         }
         shell.request_redraw();
+    }
+
+    /// Counts again if a stepper's arrow has been held long enough.
+    fn repeat(
+        &self,
+        memory: &mut Memory,
+        now: Instant,
+        cursor: mouse::Cursor,
+        area: Rectangle,
+        shell: &mut Shell<'_, Message>,
+    ) {
+        let Some(due) = memory.repeat_at else {
+            return;
+        };
+        // Sliding off the arrow pauses the count.
+        if now < due {
+            shell.request_redraw_at(due);
+            return;
+        }
+        if cursor.is_over(area) {
+            self.press_at(cursor, area, shell);
+        }
+        let next = now + NEXT_REPEAT;
+        memory.repeat_at = Some(next);
+        shell.request_redraw_at(next);
     }
 
     fn handle_key(&self, pressed: &keyboard::Key, shell: &mut Shell<'_, Message>) {
@@ -220,6 +262,9 @@ impl<Message> Widget<Message, Theme, Renderer> for Range<Message> {
         match event {
             Event::Mouse(mouse_event) => {
                 self.handle_mouse(memory, mouse_event, cursor, layout.bounds(), shell);
+            }
+            Event::Window(window::Event::RedrawRequested(now)) => {
+                self.repeat(memory, *now, cursor, layout.bounds(), shell);
             }
             Event::Keyboard(keyboard::Event::KeyPressed { key, .. }) if memory.focused => {
                 self.handle_key(key, shell);

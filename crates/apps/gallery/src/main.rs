@@ -148,11 +148,13 @@ fn numbers<'a>(look: &Look, volume: f32) -> Element<'a, Message> {
             .on_change(Message::SetVolume)
             .into(),
         slider(look, "Locked", 30.0, PERCENT).into(),
+        // The stepper comes first: after a number that grows wider, it would
+        // slide out from under the mouse while being held.
         row(vec![
-            label(look, &format!("{volume} percent")),
             stepper(look, "Volume steps", volume, PERCENT)
                 .on_change(Message::SetVolume)
                 .into(),
+            label(look, &format!("{volume} percent")),
         ]),
     ];
     group_box(look, "Sound", column(items))

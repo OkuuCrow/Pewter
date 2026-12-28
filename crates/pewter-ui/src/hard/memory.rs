@@ -1,6 +1,8 @@
 // What a control has to remember between redraws. The toolkit rebuilds widgets
 // all the time and keeps this for us. pressable.rs and range.rs use it.
 
+use std::time::Instant;
+
 use iced::advanced::widget::{Id, operation};
 use iced::keyboard::{self, key};
 
@@ -11,6 +13,8 @@ pub struct Memory {
     pub held: bool,
     /// Keyboard presses go to this control.
     pub focused: bool,
+    /// While held: when a stepper should count again.
+    pub repeat_at: Option<Instant>,
 }
 
 impl Memory {
@@ -19,6 +23,7 @@ impl Memory {
             id: Id::unique(),
             held: false,
             focused: false,
+            repeat_at: None,
         }
     }
 }

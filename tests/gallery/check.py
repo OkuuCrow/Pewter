@@ -169,6 +169,15 @@ def check_stepper():
     click(stepper, down=0.75)
     check("mouse: the bottom arrow counts down", settles(lambda: value(stepper) == start))
 
+    area = box(stepper)
+    send_mouse(move_to(area.x + area.width / 2, area.y + area.height * 0.25), "down")
+    check("mouse: holding an arrow keeps counting",
+          settles(lambda: value(stepper) >= min(start + 30, 100)))
+    send_mouse("up")
+    stopped = value(stepper)
+    time.sleep(1.5)
+    check("mouse: letting go stops the count", value(stepper) == stopped)
+
 
 def check_tabs_and_triangle():
     fonts = find("Fonts", "page tab")
