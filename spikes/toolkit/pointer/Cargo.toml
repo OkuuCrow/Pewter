@@ -1,0 +1,14 @@
+# A virtual mouse for the toolkit test. See src/main.rs.
+
+[workspace]
+
+[package]
+name = "spike-pointer"
+version = "0.0.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+publish = false
+
+[dependencies]
+wayland-client = "0.31"
+wayland-protocols-wlr = { version = "0.3", features = ["client"] }

@@ -1,0 +1,39 @@
+# A throwaway test for decision 0001: can the COSMIC fork of iced do what Pewter
+# needs? It has its own [workspace] so normal builds never compile it.
+
+[workspace]
+
+[package]
+name = "toolkit-spike"
+version = "0.0.0"
+edition = "2024"
+license = "GPL-3.0-or-later"
+publish = false
+
+[dependencies.iced]
+git = "https://github.com/pop-os/iced"
+rev = "0fd022eb8c086ca9c6a0312adb2e0597977beb25"
+default-features = false
+features = ["tiny-skia", "tokio", "winit", "wayland", "a11y", "advanced"]
+
+# Without "single-instance" the fork throws away all input method text on
+# layer surfaces (winit/src/platform_specific/wayland/handlers/text_input.rs).
+[dependencies.iced_winit]
+git = "https://github.com/pop-os/iced"
+rev = "0fd022eb8c086ca9c6a0312adb2e0597977beb25"
+default-features = false
+features = ["single-instance"]
+
+# Only for the popup anchor types, which iced does not re-export.
+[dependencies.cctk]
+git = "https://github.com/pop-os/cosmic-protocols"
+package = "cosmic-client-toolkit"
+rev = "7410f60f26c711ee4b69e42453cb913fbfeb1922"
+
+# See vendor/accesskit_unix/PEWTER-PATCH.md.
+[patch."https://github.com/wash2/accesskit"]
+accesskit_unix = { path = "../../vendor/accesskit_unix" }
+
+# See vendor/iced_winit/PEWTER-PATCH.md.
+[patch."https://github.com/pop-os/iced"]
+iced_winit = { path = "../../vendor/iced_winit" }
