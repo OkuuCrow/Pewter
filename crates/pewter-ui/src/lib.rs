@@ -4,13 +4,14 @@
 
 mod controls;
 mod fonts;
+pub mod glyphs;
 mod hard;
 
 pub use controls::{
     alert, busy_bar, button, checkbox, column, context_menu, default_button, disclosure, group_box,
-    label, level_meter, list, menu, panel, password_field, popup_menu, progress_bar, radio, row,
-    scroll_view, search_field, sheet, slider, spinner, status_line, stepper, tabs, text_field,
-    tick_slider, toggle_button, toolbar, tooltip,
+    icon_button, label, level_meter, list, menu, panel, password_field, popup_menu, progress_bar,
+    radio, row, scroll_view, search_field, sheet, slider, spinner, status_line, stepper, tabs,
+    text_field, tick_slider, toggle_button, toolbar, tooltip,
 };
 pub use hard::app::run;
 pub use hard::busy::Busy;

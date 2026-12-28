@@ -28,9 +28,9 @@ does not try every control all three ways.
 - [x] Disclosure triangle
 - [x] Group box
 - [x] Tabs joined to their page
-- [ ] Arrow keys moving between tabs (Tab and Space or Enter work)
+- [x] Arrow keys moving between tabs
 - [x] Label (screen readers can read it) and panel
-- [ ] Icon button
+- [x] Icon button
 - [x] Progress bar "working" stripes
 - [x] Spinner, level meter
 - [x] Text, password and search fields (a screen reader can read them; AccessKit

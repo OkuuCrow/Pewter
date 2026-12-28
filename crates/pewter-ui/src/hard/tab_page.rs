@@ -9,12 +9,14 @@
 
 use iced::advanced::widget::{Id, Operation, Tree, tree};
 use iced::advanced::{Clipboard, Layout, Shell, Widget, layout, overlay, renderer};
+use iced::keyboard;
 use iced::{Element, Event, Length, Point, Rectangle, Renderer, Size, Theme, Vector, mouse};
 use iced_accessibility::accesskit::{Node, Rect, Role};
 use iced_accessibility::{A11yNode, A11yTree};
 use pewter_theme::Look;
 
 use super::paint;
+use super::tab_keys::{self, Find, Give};
 
 /// Space between the frame and what is on the page.
 const PADDING: f32 = 12.0;
@@ -24,6 +26,7 @@ const TAB_INDENT: f32 = 8.0;
 pub struct TabPage<'a, Message> {
     look: Look,
     name: String,
+    on_pick: fn(usize) -> Message,
     /// The row of tabs, then the page.
     parts: [Element<'a, Message>; 2],
 }
@@ -32,13 +35,47 @@ impl<'a, Message> TabPage<'a, Message> {
     pub fn new(
         look: &Look,
         name: &str,
+        on_pick: fn(usize) -> Message,
         tabs: Element<'a, Message>,
         page: Element<'a, Message>,
     ) -> Self {
         TabPage {
             look: look.clone(),
             name: name.to_string(),
+            on_pick,
             parts: [tabs, page],
+        }
+    }
+}
+
+impl<Message> TabPage<'_, Message> {
+    /// If an arrow key was pressed on a tab, moves to the next one over.
+    fn arrow(
+        &mut self,
+        tree: &mut Tree,
+        event: &Event,
+        layout: Layout<'_>,
+        renderer: &Renderer,
+        shell: &mut Shell<'_, Message>,
+    ) {
+        let Event::Keyboard(keyboard::Event::KeyPressed { key, .. }) = event else {
+            return;
+        };
+        let [tabs, _] = &mut self.parts;
+        let (Some(state), Some(spot)) = (tree.children.first_mut(), layout.children().next())
+        else {
+            return;
+        };
+        let mut found = Find::default();
+        tabs.as_widget_mut()
+            .operate(state, spot, renderer, &mut found);
+        if let Some(to) = tab_keys::next(&found, key) {
+            let mut give = Give { to, count: 0 };
+            tabs.as_widget_mut()
+                .operate(state, spot, renderer, &mut give);
+            shell.publish((self.on_pick)(to));
+            shell.capture_event();
+            shell.request_redraw();
         }
     }
 }
@@ -121,6 +158,7 @@ impl<Message> Widget<Message, Theme, Renderer> for TabPage<'_, Message> {
         shell: &mut Shell<'_, Message>,
         viewport: &Rectangle,
     ) {
+        self.arrow(tree, event, layout, renderer, shell);
         for (part, (state, layout)) in self
             .parts
             .iter_mut()

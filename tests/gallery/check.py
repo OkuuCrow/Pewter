@@ -183,6 +183,20 @@ def check_stepper():
     check("mouse: letting go stops the count", value(stepper) == stopped)
 
 
+def check_tab_arrows():
+    def picked(name):
+        return has(find(name, "page tab"), Atspi.StateType.SELECTED)
+
+    find("Looks", "page tab").get_component_iface().grab_focus()
+    pause()
+    key("Right")
+    check("keyboard: Right picks the next tab", settles(lambda: picked("Fonts")))
+    key("Right")
+    check("keyboard: and again picks the one after", settles(lambda: picked("Sounds")))
+    key("Left")
+    check("keyboard: Left goes back", settles(lambda: picked("Fonts")))
+
+
 def check_tabs_and_triangle():
     fonts = find("Fonts", "page tab")
     click(fonts)
@@ -352,6 +366,12 @@ def check_hover():
           settles(lambda: find("Last command: Open", "label") is not None))
 
 
+def check_icon_button():
+    click(find("Previous", "button"))
+    check("mouse: an icon button can be pressed",
+          settles(lambda: find("2 presses so far", "status bar") is not None))
+
+
 def show_second_page():
     click(find("Second page", "toggle button"))
     check("mouse: the second page opens",
@@ -367,8 +387,9 @@ pause()
 send_mouse(move_to(600, 750))
 
 for test in (check_label, check_disabled, check_checkbox, check_slider, check_stepper, check_tabs_and_triangle,
+             check_tab_arrows,
              check_tab_key, check_group, check_text_fields, check_list,
-             show_second_page, check_scroll, check_menus, check_hover, check_frames):
+             show_second_page, check_scroll, check_menus, check_hover, check_frames, check_icon_button):
     try:
         test()
     except Exception as error:

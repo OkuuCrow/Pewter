@@ -8,6 +8,7 @@ use pewter_theme::{Look, metrics};
 
 use super::Kind;
 use crate::fonts;
+use crate::hard::glyph_draw;
 use crate::hard::paint;
 
 #[path = "pressable_marks.rs"]
@@ -53,7 +54,13 @@ pub fn words<'a, Message: 'a>(
     } else {
         look.disabled_ink()
     };
-    text(name.to_string())
+    // An icon button's name is only for screen readers.
+    let shown = if matches!(kind, Kind::Icon(_)) {
+        ""
+    } else {
+        name
+    };
+    text(shown.to_string())
         .font(style.font)
         .size(style.size)
         .color(paint::color(color))
@@ -69,6 +76,10 @@ pub fn arrange(kind: Kind, words: layout::Node) -> layout::Node {
         let size = Size::new(left + text_size.width, height);
         let spot = Point::new(left, (height - text_size.height) / 2.0);
         return layout::Node::with_children(size, vec![words.move_to(spot)]);
+    }
+    if matches!(kind, Kind::Icon(_)) {
+        let size = Size::new(metrics::BUTTON_HEIGHT, metrics::BUTTON_HEIGHT);
+        return layout::Node::with_children(size, vec![words]);
     }
     let extra = if kind == Kind::DefaultButton {
         RING_SPACE
@@ -99,6 +110,15 @@ pub fn control(renderer: &mut Renderer, look: &Look, kind: Kind, shown: Shown, a
         Kind::Radio(picked) => marks::radio(renderer, look, shown, area, picked),
         Kind::Disclosure(open) => marks::triangle(renderer, look, shown, area, open),
         Kind::Tab(chosen) => tab(renderer, look, shown, area, chosen),
+        Kind::Icon(rows) => {
+            button_face(renderer, look, shown, area);
+            let ink = if shown.enabled {
+                look.colors.ink
+            } else {
+                look.disabled_ink()
+            };
+            glyph_draw::draw(renderer, rows, area, paint::color(ink));
+        }
     }
 }
 

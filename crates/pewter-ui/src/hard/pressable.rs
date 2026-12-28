@@ -1,5 +1,5 @@
 // One widget for everything you can click: push buttons, default buttons,
-// toggles, checkboxes, radios, tabs, and disclosure triangles. They share the hard parts, so those are
+// toggles, checkboxes, radios, tabs, triangles, and icon buttons. They share the hard parts, so those are
 // written once:
 //
 // - Mouse: a click counts only if the button is released over the control.
@@ -45,6 +45,8 @@ pub enum Kind {
     Tab(bool),
     /// A triangle that shows or hides what is under it. True when open.
     Disclosure(bool),
+    /// A small square button showing a picture instead of words.
+    Icon(&'static [&'static str]),
 }
 
 /// Forces a control to look a certain way. Only the gallery and picture tests

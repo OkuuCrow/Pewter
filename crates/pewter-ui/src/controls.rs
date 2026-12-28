@@ -31,6 +31,16 @@ pub fn default_button<'a, Message: 'a>(look: &Look, name: &str) -> Pressable<'a,
     Pressable::new(look, Kind::DefaultButton, name)
 }
 
+/// A small square button showing one of the pictures in `glyphs`. The name is
+/// what a screen reader says, so give it one.
+pub fn icon_button<'a, Message: 'a>(
+    look: &Look,
+    name: &str,
+    glyph: &'static [&'static str],
+) -> Pressable<'a, Message> {
+    Pressable::new(look, Kind::Icon(glyph), name)
+}
+
 /// A button that stays pressed in while it is on.
 pub fn toggle_button<'a, Message: 'a>(look: &Look, name: &str, on: bool) -> Pressable<'a, Message> {
     Pressable::new(look, Kind::Toggle(on), name)
@@ -60,7 +70,7 @@ pub fn tabs<'a, Message: Clone + 'a>(
         row.push(tab.on_press(on_pick(index)).into());
     }
     let row = Row::with_children(row).spacing(3).into();
-    TabPage::new(look, name, row, page).into()
+    TabPage::new(look, name, on_pick, row, page).into()
 }
 
 /// A triangle with words, for showing and hiding what is under it.

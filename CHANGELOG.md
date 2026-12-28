@@ -15,6 +15,7 @@
 - Toolbar, status line, alert and sheet.
 - Pop-up menus and menus.
 - Context menus and tooltips.
+- Icon buttons, and arrow keys that move between tabs.
 - Holding a stepper arrow keeps counting.
 - Screen readers can read plain text.
 - A list with one row picked.

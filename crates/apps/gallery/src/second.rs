@@ -1,8 +1,8 @@
 // The second page of the gallery: scroll views and the controls after them.
 
 use pewter_ui::{
-    Element, Look, alert, button, column, context_menu, default_button, label, menu, panel,
-    popup_menu, scroll_view, sheet, status_line, toolbar, tooltip,
+    Element, Look, alert, button, column, context_menu, default_button, glyphs, icon_button, label,
+    menu, panel, popup_menu, scroll_view, sheet, status_line, toolbar, tooltip,
 };
 
 const COMMANDS: [&str; 4] = ["Open", "Duplicate", "-", "Get Info"];
@@ -47,6 +47,10 @@ fn boxes<'a>(look: &Look) -> Vec<Element<'a, Message>> {
             vec![
                 tooltip(look, "Go to the folder above", press("Back").into()),
                 press("New").into(),
+                icon_button(look, "Previous", glyphs::BACK)
+                    .on_press(Message::Pressed)
+                    .into(),
+                icon_button(look, "Add", glyphs::ADD).into(),
             ],
         ),
         alert(

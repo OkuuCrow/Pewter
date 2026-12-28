@@ -4,6 +4,7 @@
 pub mod app;
 pub mod busy;
 pub mod frame;
+pub mod glyph_draw;
 pub mod group_box;
 pub mod hover;
 pub mod label;
@@ -21,6 +22,7 @@ pub mod range_math;
 pub mod scroll;
 pub mod scroll_bar;
 pub mod scroll_math;
+pub mod tab_keys;
 pub mod tab_page;
 pub mod text_field;
 pub mod tooltip;

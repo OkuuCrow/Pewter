@@ -10,7 +10,7 @@ use super::{Check, Kind};
 
 fn role_and_state(kind: Kind) -> (Role, Option<Toggled>) {
     match kind {
-        Kind::Button | Kind::DefaultButton => (Role::Button, None),
+        Kind::Button | Kind::DefaultButton | Kind::Icon(_) => (Role::Button, None),
         Kind::Toggle(on) => (Role::Button, Some(Toggled::from(on))),
         Kind::Checkbox(Check::Off) => (Role::CheckBox, Some(Toggled::False)),
         Kind::Checkbox(Check::On) => (Role::CheckBox, Some(Toggled::True)),
