@@ -10,6 +10,7 @@ use crate::hard::frame::{Frame, Kind as FrameKind};
 use crate::hard::group_box::GroupBox;
 use crate::hard::label::Label;
 use crate::hard::list::List;
+use crate::hard::menu_button::MenuButton;
 use crate::hard::paint;
 use crate::hard::pressable::{Check, Kind, Pressable};
 use crate::hard::progress::ProgressBar;
@@ -143,6 +144,28 @@ pub fn scroll_view<'a, Message: 'a>(
     content: Element<'a, Message>,
 ) -> Element<'a, Message> {
     ScrollView::new(look, name, height, content).into()
+}
+
+/// A button showing the chosen one of `items`, which opens a menu to change it.
+/// A row written as "-" is a dividing line.
+pub fn popup_menu<'a, Message: 'a>(
+    look: &Look,
+    name: &str,
+    items: &[&str],
+    chosen: usize,
+    on_pick: fn(usize) -> Message,
+) -> Element<'a, Message> {
+    MenuButton::new(look, name, items, Some(chosen), on_pick).into()
+}
+
+/// A named button which opens a menu of commands.
+pub fn menu<'a, Message: 'a>(
+    look: &Look,
+    name: &str,
+    items: &[&str],
+    on_pick: fn(usize) -> Message,
+) -> Element<'a, Message> {
+    MenuButton::new(look, name, items, None, on_pick).into()
 }
 
 /// A strip of controls along the top of a window.

@@ -1,9 +1,11 @@
 // The second page of the gallery: scroll views and the controls after them.
 
 use pewter_ui::{
-    Element, Look, alert, button, column, default_button, label, panel, scroll_view, sheet,
-    status_line, toolbar,
+    Element, Look, alert, button, column, default_button, label, menu, panel, popup_menu,
+    scroll_view, sheet, status_line, toolbar,
 };
+
+const COMMANDS: [&str; 4] = ["Open", "Duplicate", "-", "Get Info"];
 
 use super::{Gallery, Message};
 
@@ -13,6 +15,16 @@ fn lines<'a>(look: &Look) -> Element<'a, Message> {
         items.push(label(look, &format!("Line number {number}")));
     }
     column(items)
+}
+
+fn menus<'a>(look: &Look, size: usize, command: usize) -> Vec<Element<'a, Message>> {
+    let sizes = ["Small", "Medium", "Large"];
+    let last = COMMANDS.get(command).unwrap_or(&"");
+    vec![
+        popup_menu(look, "Size", &sizes, size, Message::PickSize),
+        menu(look, "File", &COMMANDS, Message::Command),
+        label(look, &format!("Last command: {last}")),
+    ]
 }
 
 fn boxes<'a>(look: &Look) -> Vec<Element<'a, Message>> {
@@ -49,6 +61,7 @@ pub fn one_look<'a>(gallery: &Gallery, look: &Look) -> Element<'a, Message> {
         label(look, &look.name),
         scroll_view(look, "Lines", 150.0, lines(look)),
     ];
+    items.extend(menus(look, gallery.size, gallery.command));
     items.extend(boxes(look));
     let presses = format!("{} presses so far", gallery.presses);
     items.push(status_line(look, &presses));

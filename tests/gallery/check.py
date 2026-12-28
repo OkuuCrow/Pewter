@@ -4,6 +4,7 @@
 #
 # Only the first look (Pewter) is exercised: all four share the same code.
 
+import os
 import subprocess
 import sys
 import time
@@ -56,6 +57,9 @@ def key(name):
 
 
 def walk(node):
+    # A control can vanish while we are walking, for example when a menu closes.
+    if node is None:
+        return
     yield node
     for index in range(node.get_child_count()):
         yield from walk(node.get_child_at_index(index))
@@ -281,8 +285,53 @@ def check_frames():
           settles(lambda: find("1 presses so far", "status bar") is not None))
 
 
+def menu_rows():
+    return [node.get_name() for node in walk(Atspi.get_desktop(0))
+            if node.get_role_name() == "menu item"]
+
+
+def check_menus():
+    size = find("Size", "combo box")
+    click(size)
+    check("mouse: a click opens a pop-up menu", settles(lambda: len(menu_rows()) == 3))
+    large = find("Large", "menu item")
+    click(large)
+    check("mouse: a click picks a row and closes the menu", settles(lambda: menu_rows() == []))
+
+    click(size)
+    check("keyboard: the chosen row stayed chosen",
+          settles(lambda: has(find("Large", "menu item"), Atspi.StateType.CHECKED)))
+    key("Escape")
+    check("keyboard: Escape closes a menu", settles(lambda: menu_rows() == []))
+
+    key("Down")
+    key("Up")
+    key("Return")
+    click(size)
+    check("keyboard: arrows and Enter pick the row above",
+          settles(lambda: has(find("Medium", "menu item"), Atspi.StateType.CHECKED)))
+    key("Escape")
+
+    area = box(find("File", "combo box"))
+    send_mouse(move_to(area.x + 20, area.y + area.height / 2), "down")
+    info = box(find("Get Info", "menu item"))
+    # A picture of an open menu, for looking at afterwards.
+    subprocess.run(["grim", os.path.join(os.environ["WORK"], "menu.png")], check=True)
+    send_mouse(move_to(info.x + 30, info.y + info.height / 2), "up")
+    check("mouse: press, drag and release picks a command",
+          settles(lambda: find("Last command: Get Info", "label") is not None))
+
+    find("File", "combo box").get_action_iface().do_action(0)
+    check("reader: a menu can be opened", settles(lambda: len(menu_rows()) == 3))
+    find("Duplicate", "menu item").get_action_iface().do_action(0)
+    check("reader: a command can be picked",
+          settles(lambda: find("Last command: Duplicate", "label") is not None))
+
+
 def show_second_page():
     click(find("Second page", "toggle button"))
+    check("mouse: the second page opens",
+          settles(lambda: find("Lines", "scroll bar") is not None))
 
 
 # Wait for the window to appear, then give the virtual mouse one harmless move:
@@ -295,7 +344,7 @@ send_mouse(move_to(600, 750))
 
 for test in (check_label, check_disabled, check_checkbox, check_slider, check_stepper, check_tabs_and_triangle,
              check_tab_key, check_group, check_text_fields, check_list,
-             show_second_page, check_scroll, check_frames):
+             show_second_page, check_scroll, check_menus, check_frames):
     try:
         test()
     except Exception as error:

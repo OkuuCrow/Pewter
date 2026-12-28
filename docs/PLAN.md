@@ -36,7 +36,8 @@ does not try every control all three ways.
 - [x] Text, password and search fields (a screen reader can read them; AccessKit
       cannot yet let one edit them)
 - [ ] Multi-line text
-- [ ] Pop-up menu, menu, context menu, tooltip
+- [x] Pop-up menu and menu (no submenus yet)
+- [ ] Context menu, tooltip
 - [x] Scroll bar and scroll view (arrows at each end; tabbing to a control that
       is scrolled out of sight does not bring it into view)
 - [ ] Split view

@@ -25,6 +25,10 @@ struct Gallery {
     drive: usize,
     /// Which page of controls is showing.
     second_page: bool,
+    /// The row chosen in the pop-up menu.
+    size: usize,
+    /// The last command picked from the menu.
+    command: usize,
 }
 
 #[derive(Debug, Clone)]
@@ -37,6 +41,8 @@ enum Message {
     Typed(String),
     PickDrive(usize),
     ShowSecondPage(bool),
+    PickSize(usize),
+    Command(usize),
 }
 
 fn start() -> Gallery {
@@ -56,6 +62,8 @@ fn start() -> Gallery {
         open: false,
         typed: String::new(),
         drive: 0,
+        size: 1,
+        command: 0,
         // `pewter-gallery 2` starts on the second page.
         second_page: std::env::args().nth(1).as_deref() == Some("2"),
     }
@@ -71,6 +79,8 @@ fn update(gallery: &mut Gallery, message: Message) {
         Message::Typed(words) => gallery.typed = words,
         Message::PickDrive(drive) => gallery.drive = drive,
         Message::ShowSecondPage(second) => gallery.second_page = second,
+        Message::PickSize(size) => gallery.size = size,
+        Message::Command(command) => gallery.command = command,
     }
 }
 

@@ -13,6 +13,7 @@
 - Striped "working" bar, spinner and level meter.
 - Scroll bar and scroll view, on a new second page of the gallery.
 - Toolbar, status line, alert and sheet.
+- Pop-up menus and menus.
 - Holding a stepper arrow keeps counting.
 - Screen readers can read plain text.
 - A list with one row picked.
