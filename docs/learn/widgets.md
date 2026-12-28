@@ -47,14 +47,23 @@ contents. Forgetting one breaks just that one thing, which is easy to miss.
 Editing text well is hard, so we keep theirs and add what a screen reader needs:
 the contents as a child "run" of characters, and the caret as a position in it.
 
+## Drawing text yourself
+
+Most controls hold the toolkit's text element for their words. Menus, grids and
+trees draw words directly instead. When you do, give both the text and its
+clipping box a real size. An endless one (`f32::INFINITY` or
+`Rectangle::INFINITE`) looks fine, but the toolkit works out what to repaint from
+those numbers: it once left old words on the screen, and once made every mouse
+movement cost two hundred times as much.
+
 ## Testing it
 
 `tests/gallery/run.sh` uses the gallery with a virtual mouse, keyboard and
 screen reader inside a Sway that has no screen, so your desktop is left alone.
 Run it in a toolbox that has the packages listed at the top of the script.
 
-`tests/pictures/run.sh` draws the gallery at four scales and compares each
-picture with a saved one. After a deliberate change, run it with `--update` and
+`tests/pictures/run.sh` draws the gallery (the first page at four scales, the
+others at one) and compares each picture with a saved one. After a deliberate change, run it with `--update` and
 look at the new pictures before committing them.
 
 ## What a new control must do

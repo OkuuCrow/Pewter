@@ -10,13 +10,22 @@ built on Wayland.
 
 > **It is not usable yet.** Work is at milestone 0, the foundation. There is no
 > compositor and nothing to log in to. What runs today is a gallery of the
-> first controls.
+> controls.
 
 ## What runs today
 
 ![The control gallery, showing buttons, checkboxes, radio buttons, progress bars, tabs, sliders, text fields and lists in the Pewter, Polished, Slate and Midnight looks](tests/pictures/expected/gallery-200.png)
 
-This is `pewter-gallery`, the same controls drawn in all four looks:
+This is the first of three pages in `pewter-gallery`, which draws every control
+in all four looks. The other two pages have scroll bars, menus, alerts and
+toolbars, then icon grids, date and color pickers, a tree, a split view and a
+multi-line text box.
+
+![Menus, a scroll view, a toolbar and two alert boxes in the four looks](tests/pictures/expected/second-100.png)
+
+![Icon grids, color and date pickers, a tree list, a split view and a text box in the four looks](tests/pictures/expected/third-100.png)
+
+The looks:
 
 | Look | What it is like |
 |---|---|
