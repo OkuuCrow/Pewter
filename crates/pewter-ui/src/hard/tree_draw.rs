@@ -1,0 +1,107 @@
+// How the tree list looks and what a screen reader is told about its rows.
+
+use iced::{Point, Rectangle, Renderer};
+use iced_accessibility::accesskit::{Action, Node, Rect, Role};
+use iced_accessibility::{A11yNode, A11yTree};
+use pewter_theme::metrics;
+
+use super::input::INDENT;
+use super::{State, TreeList, TreeRow};
+use crate::hard::menu_list::words;
+use crate::hard::paint;
+
+fn bounds(area: Rectangle) -> Rect {
+    Rect::new(
+        f64::from(area.x),
+        f64::from(area.y),
+        f64::from(area.x + area.width),
+        f64::from(area.y + area.height),
+    )
+}
+
+/// A small triangle, pointing down when open and right when closed.
+fn triangle(renderer: &mut Renderer, middle: Point, open: bool, ink: iced::Color) {
+    for step in 0..4u8 {
+        let long = f32::from(3 - step) * 2.0 + 1.0;
+        let along = f32::from(step);
+        let line = if open {
+            Rectangle {
+                x: (middle.x - long / 2.0).floor(),
+                y: (middle.y - 2.0).floor() + along,
+                width: long,
+                height: 1.0,
+            }
+        } else {
+            Rectangle {
+                x: (middle.x - 2.0).floor() + along,
+                y: (middle.y - long / 2.0).floor(),
+                width: 1.0,
+                height: long,
+            }
+        };
+        paint::fill(renderer, line, ink);
+    }
+}
+
+impl<Message> TreeList<Message> {
+    fn row(&self, renderer: &mut Renderer, index: usize, row: &TreeRow, area: Rectangle) {
+        let colors = self.look.colors;
+        let picked = self.picked == index;
+        if picked {
+            paint::fill(renderer, area, paint::color(colors.accent));
+        }
+        let ink = paint::color(if picked {
+            colors.accent_text
+        } else {
+            colors.ink
+        });
+        let left = area.x + f32::from(row.depth) * INDENT;
+        if let Some(open) = row.open {
+            let middle = Point::new(left + INDENT / 2.0, area.center_y());
+            triangle(renderer, middle, open, ink);
+        }
+        let at = Point::new(left + INDENT + 2.0, area.center_y());
+        words(renderer, &self.look, &row.name, at, ink);
+    }
+
+    pub(super) fn paint(&self, renderer: &mut Renderer, focused: bool, area: Rectangle) {
+        let colors = self.look.colors;
+        let edge = if focused { colors.accent } else { colors.edge };
+        let paper = paint::color(colors.paper);
+        paint::rounded(renderer, area, 0.0, paper, Some(paint::color(edge)));
+        for (index, row) in self.rows.iter().enumerate() {
+            self.row(renderer, index, row, Self::row_area(area, index));
+        }
+    }
+
+    pub(super) fn describe(&self, state: &State, area: Rectangle) -> A11yTree {
+        let mut items = Vec::new();
+        for (index, (row, id)) in self.rows.iter().zip(&state.ids).enumerate() {
+            let mut node = Node::new(Role::TreeItem);
+            node.set_label(row.name.clone());
+            node.set_bounds(bounds(Self::row_area(area, index)));
+            node.set_selected(self.picked == index);
+            node.set_level(usize::from(row.depth) + 1);
+            node.add_action(Action::Click);
+            if let Some(open) = row.open {
+                node.set_expanded(open);
+                node.add_action(if open {
+                    Action::Collapse
+                } else {
+                    Action::Expand
+                });
+            }
+            let item = A11yNode::new(node, id.clone());
+            items.push(A11yTree::node_with_child_tree(item, A11yTree::default()));
+        }
+        let mut node = Node::new(Role::Tree);
+        node.set_label(self.name.clone());
+        node.set_bounds(bounds(Rectangle {
+            height: self.rows.len() as f32 * metrics::LIST_ROW + 2.0,
+            ..area
+        }));
+        node.add_action(Action::Focus);
+        let tree = A11yNode::new(node, state.memory.id.clone());
+        A11yTree::node_with_child_tree(tree, A11yTree::join(items.into_iter()))
+    }
+}

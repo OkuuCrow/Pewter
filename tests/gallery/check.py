@@ -401,6 +401,44 @@ def check_pickers():
     click(find("Later month", "button"))
     check("mouse: the arrow shows the next month",
           settles(lambda: find("January 2027", "label") is not None))
+    time.sleep(1)
+    subprocess.run(["grim", os.path.join(os.environ["WORK"], "month.png")], check=True)
+
+
+def check_tree():
+    def rows():
+        return [node.get_name() for node in walk(find("Folders", "tree"))
+                if node.get_role_name() == "tree item"]
+
+    click(find("Recipe", "tree item"))
+    check("mouse: a click picks a branch",
+          settles(lambda: find("Branch: Recipe", "label") is not None))
+    key("Down")
+    check("keyboard: Down picks the next branch",
+          settles(lambda: find("Branch: Pictures", "label") is not None))
+    key("Right")
+    check("keyboard: Right opens a folder", settles(lambda: "Cat" in rows()))
+    key("Left")
+    check("keyboard: Left closes it", settles(lambda: "Cat" not in rows()))
+    click(find("Documents", "tree item"), across=0.02)
+    check("mouse: the triangle closes a folder", settles(lambda: "Letter" not in rows()))
+
+
+def check_split():
+    bar = find("Divider", "separator")
+    start = value(bar)
+    area = box(bar)
+    middle = area.y + area.height / 2
+    send_mouse(move_to(area.x + area.width / 2, middle), "down")
+    # As with the slider, let the press arrive before moving (see "Known bugs").
+    time.sleep(1.5)
+    send_mouse(move_to(area.x + 40, middle), "up")
+    check("mouse: the divider can be dragged", settles(lambda: value(bar) > start + 25))
+    moved = value(bar)
+    key("Left")
+    check("keyboard: Left moves the divider", settles(lambda: value(bar) == moved - 10))
+    bar.get_value_iface().set_current_value(60)
+    check("reader: the divider can be set", settles(lambda: value(bar) == 60))
 
 
 def show_second_page():
@@ -421,7 +459,7 @@ for test in (check_label, check_disabled, check_checkbox, check_slider, check_st
              check_tab_arrows,
              check_tab_key, check_group, check_text_fields, check_list,
              show_second_page, check_scroll, check_menus, check_hover, check_frames, check_icon_button,
-             check_pickers):
+             check_pickers, check_tree, check_split):
     try:
         test()
     except Exception as error:

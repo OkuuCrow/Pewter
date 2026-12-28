@@ -116,7 +116,8 @@ pub fn words(renderer: &mut Renderer, look: &Look, words: &str, at: Point, ink: 
     let style = fonts::heading(look);
     let line = text::Text {
         content: words.to_string(),
-        bounds: Size::new(f32::INFINITY, metrics::MENU_ITEM_HEIGHT),
+        // A real width, so the toolkit knows which pixels to repaint.
+        bounds: Size::new(WIDTH * 2.0, metrics::MENU_ITEM_HEIGHT),
         size: style.size.into(),
         line_height: text::LineHeight::default(),
         font: style.font,

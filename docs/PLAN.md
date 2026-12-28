@@ -40,10 +40,10 @@ does not try every control all three ways.
 - [x] Context menu, tooltip
 - [x] Scroll bar and scroll view (arrows at each end; tabbing to a control that
       is scrolled out of sight does not bring it into view)
-- [ ] Split view
+- [x] Split view (side by side only)
 - [x] List (arrows, Home and End; does not scroll yet)
 - [x] Icon grid
-- [ ] Tree list
+- [ ] Tree list (opens, closes and picks; no resizable or sortable columns yet)
 - [x] Date picker, color picker
 - [x] Alert, sheet, toolbar, status line (drawn and named for screen readers; an
       alert does not yet block its window or answer Enter and Escape)

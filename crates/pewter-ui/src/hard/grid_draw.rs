@@ -34,7 +34,9 @@ impl<Message> Grid<Message> {
         let style = fonts::body(&self.look);
         let line = text::Text {
             content: words,
-            bounds: Size::new(f32::INFINITY, metrics::MENU_ITEM_HEIGHT),
+            // The box must have a real width. With an endless one the toolkit
+            // cannot work out which pixels to repaint, and old words linger.
+            bounds: Size::new(self.cell_size().width, metrics::MENU_ITEM_HEIGHT),
             size: style.size.into(),
             line_height: text::LineHeight::default(),
             font: style.font,

@@ -1,7 +1,8 @@
 // The third page of the gallery: grids, pickers, trees, and split views.
 
 use pewter_ui::{
-    Color, Element, Look, color_picker, column, date_picker, glyphs, icon_grid, label, panel,
+    Color, Element, Look, TreeRow, color_picker, column, date_picker, glyphs, icon_grid, label,
+    panel, split_view, tree_list,
 };
 
 use super::{Gallery, Message};
@@ -46,8 +47,59 @@ fn pickers<'a>(gallery: &Gallery, look: &Look) -> Vec<Element<'a, Message>> {
     ]
 }
 
+/// The rows of the tree that can be seen, given which folders are open.
+fn rows(folders: [bool; 2]) -> Vec<TreeRow> {
+    let row = |name: &str, depth, open| TreeRow {
+        name: name.to_string(),
+        depth,
+        open,
+    };
+    let [documents, pictures] = folders;
+    let mut rows = vec![row("Documents", 0, Some(documents))];
+    if documents {
+        rows.push(row("Letter", 1, None));
+        rows.push(row("Recipe", 1, None));
+    }
+    rows.push(row("Pictures", 0, Some(pictures)));
+    if pictures {
+        rows.push(row("Cat", 1, None));
+    }
+    rows
+}
+
+/// Opens or closes the folder shown on row `row`.
+pub fn toggle(folders: &mut [bool; 2], row: usize) {
+    let name = rows(*folders).get(row).map(|row| row.name.clone());
+    let [documents, pictures] = folders;
+    match name.as_deref() {
+        Some("Documents") => *documents = !*documents,
+        Some("Pictures") => *pictures = !*pictures,
+        _ => {}
+    }
+}
+
+fn shapes<'a>(gallery: &Gallery, look: &Look) -> Vec<Element<'a, Message>> {
+    let tree = rows(gallery.folders);
+    let branch = tree.get(gallery.branch).map_or("", |row| row.name.as_str());
+    let words = format!("Branch: {branch}");
+    let panes = [label(look, "Left side"), label(look, "Right side")];
+    vec![
+        tree_list(look, "Folders", tree, gallery.branch, Message::Tree),
+        label(look, &words),
+        split_view(
+            look,
+            "Divider",
+            (220.0, 50.0),
+            gallery.split,
+            Message::MoveSplit,
+            panes,
+        ),
+    ]
+}
+
 pub fn one_look<'a>(gallery: &Gallery, look: &Look) -> Element<'a, Message> {
     let mut items = vec![label(look, &look.name)];
     items.extend(pickers(gallery, look));
+    items.extend(shapes(gallery, look));
     panel(look, column(items))
 }

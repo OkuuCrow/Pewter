@@ -18,8 +18,10 @@ use crate::hard::progress::ProgressBar;
 use crate::hard::range::{Range, Style};
 use crate::hard::range_math::Limits;
 use crate::hard::scroll::ScrollView;
+use crate::hard::split::Split;
 use crate::hard::tab_page::TabPage;
 use crate::hard::text_field::{Purpose, TextField};
+use crate::hard::tree_list::{TreeAsk, TreeList, TreeRow};
 
 /// A push button. It is disabled until `.on_press(..)` is added.
 pub fn button<'a, Message: 'a>(look: &Look, name: &str) -> Pressable<'a, Message> {
@@ -198,6 +200,31 @@ pub fn context_menu<'a, Message: 'a>(
 ) -> Element<'a, Message> {
     let items = items.iter().map(|item| item.to_string()).collect();
     Hover::new(look, Extra::ContextMenu { items, on_pick }, content).into()
+}
+
+/// A list where rows can hold other rows. Pass only the rows that can be seen.
+pub fn tree_list<'a, Message: 'a>(
+    look: &Look,
+    name: &str,
+    rows: Vec<TreeRow>,
+    picked: usize,
+    on_ask: fn(TreeAsk) -> Message,
+) -> Element<'a, Message> {
+    TreeList::new(look, name, rows, picked, on_ask).into()
+}
+
+/// Two panes with a bar between them that can be dragged. `left` is how wide
+/// the left pane is.
+pub fn split_view<'a, Message: 'a>(
+    look: &Look,
+    name: &str,
+    size: (f32, f32),
+    left: f32,
+    on_move: fn(f32) -> Message,
+    panes: [Element<'a, Message>; 2],
+) -> Element<'a, Message> {
+    let size = iced::Size::new(size.0, size.1);
+    Split::new(look, name, size, left, on_move, panes).into()
 }
 
 /// A strip of controls along the top of a window.

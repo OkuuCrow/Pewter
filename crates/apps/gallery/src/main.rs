@@ -5,7 +5,9 @@ mod first;
 mod second;
 mod third;
 
-use pewter_ui::{BuiltInLook, Element, Limits, Look, Month, column, day_of, row, toggle_button};
+use pewter_ui::{
+    BuiltInLook, Element, Limits, Look, Month, TreeAsk, column, day_of, row, toggle_button,
+};
 
 const WINDOW_WIDTH: f32 = 1200.0;
 const WINDOW_HEIGHT: f32 = 1040.0;
@@ -30,6 +32,10 @@ struct Gallery {
     color: usize,
     month: Month,
     day: Option<u8>,
+    /// Which folders of the tree are open, and which row is picked.
+    folders: [bool; 2],
+    branch: usize,
+    split: f32,
     /// The row chosen in the pop-up menu.
     size: usize,
     /// The last command picked from the menu.
@@ -50,6 +56,8 @@ enum Message {
     PickColor(usize),
     ShowMonth(Month),
     PickDay(usize),
+    Tree(TreeAsk),
+    MoveSplit(f32),
     PickSize(usize),
     Command(usize),
 }
@@ -85,6 +93,9 @@ fn start() -> Gallery {
             month: 12,
         },
         day: None,
+        folders: [true, false],
+        branch: 0,
+        split: 90.0,
     }
 }
 
@@ -105,6 +116,9 @@ fn update(gallery: &mut Gallery, message: Message) {
             gallery.day = None;
         }
         Message::PickDay(square) => gallery.day = day_of(gallery.month, square),
+        Message::Tree(TreeAsk::Pick(row)) => gallery.branch = row,
+        Message::Tree(TreeAsk::Toggle(row)) => third::toggle(&mut gallery.folders, row),
+        Message::MoveSplit(left) => gallery.split = left,
         Message::PickSize(size) => gallery.size = size,
         Message::Command(command) => gallery.command = command,
     }
