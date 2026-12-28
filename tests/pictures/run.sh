@@ -1,6 +1,6 @@
 #!/bin/bash
-# Picture tests: draws the gallery (first page at four scales, second page at
-# one) and compares each picture with the saved one, so a change in how a control looks cannot slip by unnoticed.
+# Picture tests: draws the gallery (first page at four scales, second and third
+# at one) and compares each picture with the saved one, so a change in how a control looks cannot slip by unnoticed.
 #
 #   tests/pictures/run.sh            compare
 #   tests/pictures/run.sh --update   save new pictures after a deliberate change
@@ -81,5 +81,6 @@ for percent in 100 125 150 200; do
     check "gallery-$percent" "$percent" 1
 done
 check second-100 100 2
+check third-100 100 3
 echo "New pictures and differences are in $results"
 exit "$failed"

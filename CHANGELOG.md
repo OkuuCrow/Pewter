@@ -16,6 +16,7 @@
 - Pop-up menus and menus.
 - Context menus and tooltips.
 - Icon buttons, and arrow keys that move between tabs.
+- Icon grid, color picker and date picker, on a third gallery page.
 - Holding a stepper arrow keeps counting.
 - Screen readers can read plain text.
 - A list with one row picked.

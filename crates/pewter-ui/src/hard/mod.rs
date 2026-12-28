@@ -3,8 +3,10 @@
 
 pub mod app;
 pub mod busy;
+pub mod date_math;
 pub mod frame;
 pub mod glyph_draw;
+pub mod grid;
 pub mod group_box;
 pub mod hover;
 pub mod label;

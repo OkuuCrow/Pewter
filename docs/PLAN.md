@@ -42,8 +42,9 @@ does not try every control all three ways.
       is scrolled out of sight does not bring it into view)
 - [ ] Split view
 - [x] List (arrows, Home and End; does not scroll yet)
-- [ ] Tree list, icon grid
-- [ ] Date picker, color picker
+- [x] Icon grid
+- [ ] Tree list
+- [x] Date picker, color picker
 - [x] Alert, sheet, toolbar, status line (drawn and named for screen readers; an
       alert does not yet block its window or answer Enter and Escape)
 - [ ] Drag ghost, rubber band selection

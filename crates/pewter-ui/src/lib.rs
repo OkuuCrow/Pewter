@@ -5,6 +5,7 @@
 mod controls;
 mod fonts;
 pub mod glyphs;
+mod grids;
 mod hard;
 
 pub use controls::{
@@ -13,12 +14,14 @@ pub use controls::{
     radio, row, scroll_view, search_field, sheet, slider, spinner, status_line, stepper, tabs,
     text_field, tick_slider, toggle_button, toolbar, tooltip,
 };
+pub use grids::{color_picker, date_picker, day_of, icon_grid};
 pub use hard::app::run;
 pub use hard::busy::Busy;
+pub use hard::date_math::Month;
 pub use hard::list::List;
 pub use hard::pressable::{Check, Pressable, Preview};
 pub use hard::range::Range;
 pub use hard::range_math::Limits;
 pub use hard::text_field::TextField;
 pub use iced::{Element, Length};
-pub use pewter_theme::{BuiltInLook, Look, ThemeError};
+pub use pewter_theme::{BuiltInLook, Color, Look, ThemeError};

@@ -372,6 +372,37 @@ def check_icon_button():
           settles(lambda: find("2 presses so far", "status bar") is not None))
 
 
+def chosen(name, role="list item"):
+    return has(find(name, role), Atspi.StateType.SELECTED)
+
+
+def check_pickers():
+    click(find("Third page", "toggle button"))
+    check("mouse: the third page opens",
+          settles(lambda: find("Files", "list box") is not None))
+
+    click(find("Notes", "list item"))
+    check("mouse: an icon can be picked", settles(lambda: chosen("Notes")))
+    key("Right")
+    check("keyboard: Right picks the next icon", settles(lambda: chosen("Games")))
+
+    click(find("Red", "list item"))
+    check("mouse: a color can be picked",
+          settles(lambda: find("Color: Red", "label") is not None))
+    key("Right")
+    check("keyboard: Right picks the next color",
+          settles(lambda: find("Color: Orange", "label") is not None))
+
+    click(find("15", "list item"))
+    check("mouse: a day can be picked", settles(lambda: find("Day: 15", "label") is not None))
+    key("Down")
+    check("keyboard: Down goes a week later",
+          settles(lambda: find("Day: 22", "label") is not None))
+    click(find("Later month", "button"))
+    check("mouse: the arrow shows the next month",
+          settles(lambda: find("January 2027", "label") is not None))
+
+
 def show_second_page():
     click(find("Second page", "toggle button"))
     check("mouse: the second page opens",
@@ -389,7 +420,8 @@ send_mouse(move_to(600, 750))
 for test in (check_label, check_disabled, check_checkbox, check_slider, check_stepper, check_tabs_and_triangle,
              check_tab_arrows,
              check_tab_key, check_group, check_text_fields, check_list,
-             show_second_page, check_scroll, check_menus, check_hover, check_frames, check_icon_button):
+             show_second_page, check_scroll, check_menus, check_hover, check_frames, check_icon_button,
+             check_pickers):
     try:
         test()
     except Exception as error:

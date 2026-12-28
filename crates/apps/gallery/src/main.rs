@@ -3,8 +3,9 @@
 
 mod first;
 mod second;
+mod third;
 
-use pewter_ui::{BuiltInLook, Element, Limits, Look, column, row, toggle_button};
+use pewter_ui::{BuiltInLook, Element, Limits, Look, Month, column, day_of, row, toggle_button};
 
 const WINDOW_WIDTH: f32 = 1200.0;
 const WINDOW_HEIGHT: f32 = 1040.0;
@@ -23,8 +24,12 @@ struct Gallery {
     open: bool,
     typed: String,
     drive: usize,
-    /// Which page of controls is showing.
-    second_page: bool,
+    /// Which page of controls is showing, counting from 1.
+    shown_page: u8,
+    icon: Option<usize>,
+    color: usize,
+    month: Month,
+    day: Option<u8>,
     /// The row chosen in the pop-up menu.
     size: usize,
     /// The last command picked from the menu.
@@ -40,7 +45,11 @@ enum Message {
     ToggleOpen,
     Typed(String),
     PickDrive(usize),
-    ShowSecondPage(bool),
+    ShowGalleryPage(u8),
+    PickIcon(usize),
+    PickColor(usize),
+    ShowMonth(Month),
+    PickDay(usize),
     PickSize(usize),
     Command(usize),
 }
@@ -64,8 +73,18 @@ fn start() -> Gallery {
         drive: 0,
         size: 1,
         command: 0,
-        // `pewter-gallery 2` starts on the second page.
-        second_page: std::env::args().nth(1).as_deref() == Some("2"),
+        // `pewter-gallery 2` starts on the second page, and so on.
+        shown_page: std::env::args()
+            .nth(1)
+            .and_then(|page| page.parse().ok())
+            .unwrap_or(1),
+        icon: None,
+        color: 0,
+        month: Month {
+            year: 2026,
+            month: 12,
+        },
+        day: None,
     }
 }
 
@@ -78,36 +97,42 @@ fn update(gallery: &mut Gallery, message: Message) {
         Message::ToggleOpen => gallery.open = !gallery.open,
         Message::Typed(words) => gallery.typed = words,
         Message::PickDrive(drive) => gallery.drive = drive,
-        Message::ShowSecondPage(second) => gallery.second_page = second,
+        Message::ShowGalleryPage(page) => gallery.shown_page = page,
+        Message::PickIcon(icon) => gallery.icon = Some(icon),
+        Message::PickColor(color) => gallery.color = color,
+        Message::ShowMonth(month) => {
+            gallery.month = month;
+            gallery.day = None;
+        }
+        Message::PickDay(square) => gallery.day = day_of(gallery.month, square),
         Message::PickSize(size) => gallery.size = size,
         Message::Command(command) => gallery.command = command,
     }
 }
 
-/// The two buttons under the panels that switch pages.
-fn page_switch<'a>(look: &Look, second: bool) -> Element<'a, Message> {
-    row(vec![
-        toggle_button(look, "First page", !second)
-            .on_press(Message::ShowSecondPage(false))
-            .into(),
-        toggle_button(look, "Second page", second)
-            .on_press(Message::ShowSecondPage(true))
-            .into(),
-    ])
+/// The buttons under the panels that switch pages.
+fn page_switch<'a>(look: &Look, shown: u8) -> Element<'a, Message> {
+    let pages = [(1, "First page"), (2, "Second page"), (3, "Third page")];
+    let mut buttons = Vec::new();
+    for (page, name) in pages {
+        let button = toggle_button(look, name, page == shown);
+        buttons.push(button.on_press(Message::ShowGalleryPage(page)).into());
+    }
+    row(buttons)
 }
 
 fn view(gallery: &Gallery) -> Element<'_, Message> {
     let mut panels = Vec::new();
     for look in &gallery.looks {
-        panels.push(if gallery.second_page {
-            second::one_look(gallery, look)
-        } else {
-            first::one_look(gallery, look)
+        panels.push(match gallery.shown_page {
+            2 => second::one_look(gallery, look),
+            3 => third::one_look(gallery, look),
+            _ => first::one_look(gallery, look),
         });
     }
     let mut items = vec![row(panels)];
     if let Some(look) = gallery.looks.first() {
-        items.push(page_switch(look, gallery.second_page));
+        items.push(page_switch(look, gallery.shown_page));
     }
     column(items)
 }
