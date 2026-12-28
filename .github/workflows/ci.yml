@@ -1,0 +1,31 @@
+# Checks every push: formatting, lint rules, tests, and our library rules.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    container: registry.fedoraproject.org/fedora:45
+    steps:
+      - name: Install build tools
+        run: >
+          dnf install -y git gcc cargo rustc clippy rustfmt pkgconf-pkg-config
+          libxkbcommon-devel wayland-devel openssl-devel
+      - uses: actions/checkout@v7
+      - name: Formatting
+        run: cargo fmt --check
+      - name: Lint rules
+        run: cargo clippy --locked --all-targets -- -D warnings
+      - name: Tests
+        run: cargo test --locked
+      - name: Library licenses, sources, and security advisories
+        run: |
+          cargo install --locked cargo-deny@0.22.3 cargo-audit
+          "$HOME/.cargo/bin/cargo-deny" check
+          "$HOME/.cargo/bin/cargo-audit" audit
