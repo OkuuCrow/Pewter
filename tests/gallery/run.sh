@@ -20,7 +20,7 @@ if [ "${1:-}" != "--inside" ]; then
     exit "$status"
 fi
 
-printf 'output HEADLESS-1 resolution 1200x980\ndefault_border none\n' > "$WORK/sway.conf"
+printf 'output HEADLESS-1 resolution 1200x1040\ndefault_border none\n' > "$WORK/sway.conf"
 sway -c "$WORK/sway.conf" > "$WORK/sway.log" 2>&1 &
 # A busy machine can take much longer than usual to start, so wait for it.
 for _ in $(seq 120); do

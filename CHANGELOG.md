@@ -10,6 +10,7 @@
 - Slider, stepper, tabs, disclosure triangle and group box.
 - Checked on Debian, Arch, openSUSE, Fedora, Void and Alpine.
 - Picture tests that catch a change in how any control looks.
+- Striped "working" bar, spinner and level meter.
 - A list with one row picked.
 - Text, password and search fields that screen readers can read.
 - Screen readers are now told which control has keyboard focus.

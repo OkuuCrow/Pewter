@@ -32,7 +32,8 @@ does not try every control all three ways.
 - [ ] Arrow keys moving between tabs (Tab and Space or Enter work)
 - [ ] Label and panel: shown, but no screen reader text yet
 - [ ] Icon button
-- [ ] Progress bar "working" stripes
+- [x] Progress bar "working" stripes
+- [x] Spinner, level meter
 - [x] Text, password and search fields (a screen reader can read them; AccessKit
       cannot yet let one edit them)
 - [ ] Multi-line text
@@ -42,7 +43,7 @@ does not try every control all three ways.
 - [ ] Tree list, icon grid
 - [ ] Date picker, color picker
 - [ ] Alert, sheet, toolbar, status line
-- [ ] Spinner, level meter, drag ghost, rubber band selection
+- [ ] Drag ghost, rubber band selection
 - [ ] Right-to-left layout for every control
 - [x] Pictures of the gallery at 100, 125, 150 and 200%, compared by
       `tests/pictures/run.sh` (made and checked on Fedora; not run in CI, and not
@@ -61,6 +62,11 @@ does not try every control all three ways.
 
 - [ ] Slate's pixel font should scale only by whole numbers (the design says
       so), but at 125 and 150% it is stretched like any other font.
+
+- [ ] **Animation is too expensive.** With four striped bars and four spinners
+      moving, the release gallery used about 3.4 s of processor time in 5 s
+      (roughly 70% of one core) in headless Sway on the ThinkPad. With the same
+      controls still it used none. The cause has not been investigated.
 
 ### To finish
 

@@ -14,7 +14,7 @@ gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
 
 # Must match the output size in run.sh.
-SCREEN = (1200, 980)
+SCREEN = (1200, 1040)
 # The virtual mouse measures positions against a screen of this size.
 MOUSE_SCREEN = (800, 600)
 

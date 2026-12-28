@@ -2,13 +2,14 @@
 // looks. It is how you check by eye that a control is right.
 
 use pewter_ui::{
-    BuiltInLook, Check, Element, Limits, Look, Preview, button, checkbox, column, default_button,
-    disclosure, group_box, label, list, panel, password_field, progress_bar, radio, row,
-    search_field, slider, stepper, tabs, text_field, tick_slider, toggle_button,
+    BuiltInLook, Check, Element, Limits, Look, Preview, busy_bar, button, checkbox, column,
+    default_button, disclosure, group_box, label, level_meter, list, panel, password_field,
+    progress_bar, radio, row, search_field, slider, spinner, stepper, tabs, text_field,
+    tick_slider, toggle_button,
 };
 
 const WINDOW_WIDTH: f32 = 1200.0;
-const WINDOW_HEIGHT: f32 = 980.0;
+const WINDOW_HEIGHT: f32 = 1040.0;
 const PERCENT: Limits = Limits {
     min: 0.0,
     max: 100.0,
@@ -187,6 +188,12 @@ fn one_look<'a>(gallery: &Gallery, look: &Look) -> Element<'a, Message> {
     items.extend(buttons(look, gallery.presses));
     items.extend(marks(look, gallery.checked));
     items.push(progress_bar(look, "Copying", 0.7));
+    // Frozen, so that picture tests always see the same frame.
+    items.push(row(vec![
+        busy_bar(look, "Looking").still(true).into(),
+        spinner(look, "Loading").still(true).into(),
+    ]));
+    items.push(level_meter(look, "Microphone", 0.45));
     items.push(pages(look, gallery.page));
     items.push(numbers(look, gallery.volume));
     items.push(fields(look, &gallery.typed));

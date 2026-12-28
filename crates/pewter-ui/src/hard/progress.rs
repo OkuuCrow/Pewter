@@ -1,6 +1,7 @@
-// The progress bar widget: a sunken trough with a filled part. The fill is one
-// of the few places section 6.2 allows a gradient (a smooth color change).
-// Screen readers are told how far along it is.
+// The progress bar and the level meter: a sunken trough with a filled part. The
+// progress bar's fill is one of the few places a gradient (a smooth color
+// change) is allowed. A level meter is flat and split into blocks. Screen
+// readers are told how far along either one is.
 
 use iced::advanced::widget::Tree;
 use iced::advanced::{Layout, Renderer as _, Widget, layout, renderer};
@@ -18,6 +19,7 @@ pub struct ProgressBar {
     look: Look,
     name: String,
     done: f32,
+    meter: bool,
 }
 
 impl ProgressBar {
@@ -26,7 +28,30 @@ impl ProgressBar {
             look: look.clone(),
             name: name.to_string(),
             done: done.clamp(0.0, 1.0),
+            meter: false,
         }
+    }
+
+    /// Makes it a level meter, such as for how loud a microphone hears you.
+    pub fn meter(mut self) -> Self {
+        self.meter = true;
+        self
+    }
+}
+
+/// A level meter's fill: separate blocks, lit up to the level.
+fn blocks(renderer: &mut Renderer, look: &Look, level: f32, area: Rectangle) {
+    const COUNT: u8 = 20;
+    let inside = paint::shrink(area, 2.0);
+    let step = inside.width / f32::from(COUNT);
+    let lit = (level * f32::from(COUNT)).round() as u8;
+    for index in 0..lit.min(COUNT) {
+        let block = Rectangle {
+            x: (inside.x + f32::from(index) * step).round(),
+            width: (step - 2.0).max(1.0),
+            ..inside
+        };
+        paint::fill(renderer, block, paint::color(look.colors.accent));
     }
 }
 
@@ -54,6 +79,10 @@ impl<Message> Widget<Message, Theme, Renderer> for ProgressBar {
         let edge = paint::color(colors.edge);
         paint::rounded(renderer, area, 0.0, paint::color(colors.paper), Some(edge));
 
+        if self.meter {
+            blocks(renderer, &self.look, self.done, area);
+            return;
+        }
         let mut filled = paint::shrink(area, 1.0);
         filled.width *= self.done;
         // Half a turn makes the gradient run from the top down.
@@ -70,7 +99,11 @@ impl<Message> Widget<Message, Theme, Renderer> for ProgressBar {
 
     fn a11y_nodes(&self, layout: Layout<'_>, tree: &Tree, _: mouse::Cursor) -> A11yTree {
         let area = layout.bounds();
-        let mut node = Node::new(Role::ProgressIndicator);
+        let mut node = Node::new(if self.meter {
+            Role::Meter
+        } else {
+            Role::ProgressIndicator
+        });
         node.set_label(self.name.clone());
         node.set_bounds(Rect::new(
             f64::from(area.x),

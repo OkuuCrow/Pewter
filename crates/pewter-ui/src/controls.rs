@@ -6,6 +6,7 @@ use iced::{Element, Length};
 use pewter_theme::Look;
 
 use crate::fonts;
+use crate::hard::busy::{Busy, Shape};
 use crate::hard::group_box::GroupBox;
 use crate::hard::list::List;
 use crate::hard::paint;
@@ -115,6 +116,21 @@ pub fn list<'a, Message: 'a>(
 /// A progress bar. `done` runs from 0.0 (nothing) to 1.0 (finished).
 pub fn progress_bar<'a, Message: 'a>(look: &Look, name: &str, done: f32) -> Element<'a, Message> {
     Element::new(ProgressBar::new(look, name, done))
+}
+
+/// Moving stripes: work is going on and nobody knows how long it will take.
+pub fn busy_bar(look: &Look, name: &str) -> Busy {
+    Busy::new(look, Shape::Stripes, name)
+}
+
+/// A small ring of dots that turns while something is loading.
+pub fn spinner(look: &Look, name: &str) -> Busy {
+    Busy::new(look, Shape::Spinner, name)
+}
+
+/// How strong something is right now, from 0.0 to 1.0.
+pub fn level_meter<'a, Message: 'a>(look: &Look, name: &str, level: f32) -> Element<'a, Message> {
+    Element::new(ProgressBar::new(look, name, level).meter())
 }
 
 /// Plain text in the look's heading font.

@@ -12,7 +12,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../.." && pwd)
 # The gallery's window size at 100%. It must match crates/apps/gallery.
 WIDTH=1200
-HEIGHT=980
+HEIGHT=1040
 
 # Takes one picture. Runs inside its own D-Bus session.
 if [ "${1:-}" = "--shoot" ]; then

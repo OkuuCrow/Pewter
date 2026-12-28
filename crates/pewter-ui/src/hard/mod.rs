@@ -2,6 +2,7 @@
 // to implement a widget. Read docs/learn/widgets.md before changing it.
 
 pub mod app;
+pub mod busy;
 pub mod group_box;
 pub mod list;
 pub mod memory;
