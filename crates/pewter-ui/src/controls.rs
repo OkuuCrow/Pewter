@@ -7,6 +7,7 @@ use pewter_theme::Look;
 
 use crate::fonts;
 use crate::hard::group_box::GroupBox;
+use crate::hard::list::List;
 use crate::hard::paint;
 use crate::hard::pressable::{Check, Kind, Pressable};
 use crate::hard::progress::ProgressBar;
@@ -84,6 +85,16 @@ pub fn password_field<Message: Clone>(look: &Look, name: &str, value: &str) -> T
 /// A text field for searching.
 pub fn search_field<Message: Clone>(look: &Look, name: &str, value: &str) -> TextField<Message> {
     TextField::new(look, Purpose::Search, name, value).placeholder("Search")
+}
+
+/// A list of rows with one picked. Add `.on_pick(..)` to let it change.
+pub fn list<'a, Message: 'a>(
+    look: &Look,
+    name: &str,
+    rows: &[&str],
+    picked: usize,
+) -> List<'a, Message> {
+    List::new(look, name, rows, picked)
 }
 
 /// A progress bar. `done` runs from 0.0 (nothing) to 1.0 (finished).

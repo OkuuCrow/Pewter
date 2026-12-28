@@ -38,7 +38,8 @@ does not try every control all three ways.
 - [ ] Multi-line text
 - [ ] Pop-up menu, menu, context menu, tooltip
 - [ ] Scroll bar, split view
-- [ ] List, tree list, icon grid
+- [x] List (arrows, Home and End; does not scroll yet)
+- [ ] Tree list, icon grid
 - [ ] Date picker, color picker
 - [ ] Alert, sheet, toolbar, status line
 - [ ] Spinner, level meter, drag ghost, rubber band selection

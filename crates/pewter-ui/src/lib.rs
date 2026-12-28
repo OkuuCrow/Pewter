@@ -7,11 +7,12 @@ mod fonts;
 mod hard;
 
 pub use controls::{
-    button, checkbox, column, default_button, disclosure, group_box, label, panel, password_field,
-    progress_bar, radio, row, search_field, slider, stepper, tab, text_field, tick_slider,
-    toggle_button,
+    button, checkbox, column, default_button, disclosure, group_box, label, list, panel,
+    password_field, progress_bar, radio, row, search_field, slider, stepper, tab, text_field,
+    tick_slider, toggle_button,
 };
 pub use hard::app::run;
+pub use hard::list::List;
 pub use hard::pressable::{Check, Pressable, Preview};
 pub use hard::range::Range;
 pub use hard::range_math::Limits;

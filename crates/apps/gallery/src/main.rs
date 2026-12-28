@@ -3,12 +3,12 @@
 
 use pewter_ui::{
     BuiltInLook, Check, Element, Limits, Look, Preview, button, checkbox, column, default_button,
-    disclosure, group_box, label, panel, password_field, progress_bar, radio, row, search_field,
-    slider, stepper, tab, text_field, tick_slider, toggle_button,
+    disclosure, group_box, label, list, panel, password_field, progress_bar, radio, row,
+    search_field, slider, stepper, tab, text_field, tick_slider, toggle_button,
 };
 
 const WINDOW_WIDTH: f32 = 1200.0;
-const WINDOW_HEIGHT: f32 = 860.0;
+const WINDOW_HEIGHT: f32 = 940.0;
 const PERCENT: Limits = Limits {
     min: 0.0,
     max: 100.0,
@@ -23,6 +23,7 @@ struct Gallery {
     page: usize,
     open: bool,
     typed: String,
+    drive: usize,
 }
 
 #[derive(Debug, Clone)]
@@ -33,6 +34,7 @@ enum Message {
     ShowPage(usize),
     ToggleOpen,
     Typed(String),
+    PickDrive(usize),
 }
 
 fn start() -> Gallery {
@@ -51,6 +53,7 @@ fn start() -> Gallery {
         page: 0,
         open: false,
         typed: String::new(),
+        drive: 0,
     }
 }
 
@@ -62,6 +65,7 @@ fn update(gallery: &mut Gallery, message: Message) {
         Message::ShowPage(page) => gallery.page = page,
         Message::ToggleOpen => gallery.open = !gallery.open,
         Message::Typed(words) => gallery.typed = words,
+        Message::PickDrive(drive) => gallery.drive = drive,
     }
 }
 
@@ -189,6 +193,12 @@ fn one_look<'a>(gallery: &Gallery, look: &Look) -> Element<'a, Message> {
     items.push(numbers(look, gallery.volume));
     items.push(fields(look, &gallery.typed));
     items.push(details(look, gallery.open));
+    let drives = ["Main Drive", "Games", "Orange Stick"];
+    items.push(
+        list(look, "Drives", &drives, gallery.drive)
+            .on_pick(Message::PickDrive)
+            .into(),
+    );
     panel(look, column(items))
 }
 

@@ -14,7 +14,7 @@ gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
 
 # Must match the output size in run.sh.
-SCREEN = (1200, 860)
+SCREEN = (1200, 940)
 # The virtual mouse measures positions against a screen of this size.
 MOUSE_SCREEN = (800, 600)
 
@@ -193,6 +193,20 @@ def check_text_fields():
     check("reader: a password is only ever dots", settles(lambda: contents(secret) == "••••"))
 
 
+def check_list():
+    games = find("Games", "list item")
+    click(games)
+    check("mouse: a click picks a row", settles(lambda: has(games, Atspi.StateType.SELECTED)))
+    key("Down")
+    check("keyboard: Down picks the next row",
+          settles(lambda: has(find("Orange Stick", "list item"), Atspi.StateType.SELECTED)))
+    key("Home")
+    check("keyboard: Home picks the first row",
+          settles(lambda: has(find("Main Drive", "list item"), Atspi.StateType.SELECTED)))
+    games.get_action_iface().do_action(0)
+    check("reader: a row can be picked", settles(lambda: has(games, Atspi.StateType.SELECTED)))
+
+
 def focused_names():
     names = []
     for node in walk(Atspi.get_desktop(0)):
@@ -222,7 +236,7 @@ pause()
 send_mouse(move_to(600, 750))
 
 for test in (check_checkbox, check_slider, check_stepper, check_tabs_and_triangle,
-             check_tab_key, check_group, check_text_fields):
+             check_tab_key, check_group, check_text_fields, check_list):
     try:
         test()
     except Exception as error:

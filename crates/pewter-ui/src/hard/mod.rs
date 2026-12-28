@@ -3,6 +3,7 @@
 
 pub mod app;
 pub mod group_box;
+pub mod list;
 pub mod memory;
 pub mod paint;
 pub mod pressable;
