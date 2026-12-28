@@ -4,3 +4,7 @@
 
 - Workspace, lint rules, and license files.
 - The four built-in looks and the code that reads them.
+- A toolkit test, and patches so screen readers can see and press controls.
+- The first controls (buttons, toggles, checkboxes, radios, progress bar) and a
+  gallery that shows them in all four looks.
+- CI and library license, source and security checks.
