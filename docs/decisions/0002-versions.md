@@ -19,6 +19,16 @@ wayland-protocols release list.
 | alacritty_terminal | 0.26.0 | chosen, not used yet |
 | rusqlite | 0.44.0 | chosen, not used yet |
 | resvg | 0.51.0 | chosen, not used yet |
+| cargo-deny | 0.22.3 | used in CI |
+| cargo-audit | 0.23.0 | used in CI |
+
+## Advisories we accept for now
+
+`cargo audit` passes with five warnings, all in libraries the toolkit brings in:
+`ttf-parser`, `zbus_names`, `zvariant` and `zvariant_derive` are marked
+unmaintained, and `memmap2` 0.8.0 (through `xkbcommon` 0.7) is marked unsound.
+None has a fix we can apply without patching more of the toolkit. Check again
+whenever the toolkit pin moves.
 
 Smithay 0.7.1 is on crates.io (2026-12-16). We pin a git commit as
 planned. The pin goes in `Cargo.toml` as `rev =`, not only in `Cargo.lock`.
