@@ -4,6 +4,7 @@ use iced::{Rectangle, Renderer, Size};
 use pewter_theme::{Look, metrics};
 
 use super::Style;
+use crate::direction;
 use crate::hard::paint;
 
 const SLIDER_WIDTH: f32 = 180.0;
@@ -61,6 +62,8 @@ pub fn slider(renderer: &mut Renderer, look: &Look, shown: Shown, area: Rectangl
         width: knob_left - area.x + KNOB_WIDTH / 2.0,
         ..track
     };
+    // Everything is worked out left to right, then flipped if need be.
+    let filled = direction::flip(filled, track);
     let accent = if shown.enabled {
         colors.accent
     } else {
@@ -76,7 +79,7 @@ pub fn slider(renderer: &mut Renderer, look: &Look, shown: Shown, area: Rectangl
         width: KNOB_WIDTH,
         height: KNOB_HEIGHT,
     };
-    raised(renderer, look, shown, knob);
+    raised(renderer, look, shown, direction::flip(knob, area));
 }
 
 fn ticks(renderer: &mut Renderer, look: &Look, shown: Shown, area: Rectangle) {

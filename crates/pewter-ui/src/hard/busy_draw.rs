@@ -1,5 +1,6 @@
 // How the busy bar and the spinner look. busy.rs calls this.
 
+use crate::direction;
 use iced::{Rectangle, Renderer};
 use pewter_theme::Look;
 
@@ -47,7 +48,7 @@ pub fn stripes(renderer: &mut Renderer, look: &Look, step: u32, area: Rectangle)
                     width: (end - start) as f32,
                     height: 1.0,
                 };
-                paint::fill(renderer, line, stripe);
+                paint::fill(renderer, direction::flip(line, inside), stripe);
             }
             left += STRIPE_PERIOD as i32;
         }

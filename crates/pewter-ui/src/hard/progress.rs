@@ -11,6 +11,7 @@ use iced_accessibility::{A11yNode, A11yTree};
 use pewter_theme::Look;
 
 use super::paint;
+use crate::direction;
 
 const WIDTH: f32 = 180.0;
 const HEIGHT: f32 = 12.0;
@@ -51,6 +52,7 @@ fn blocks(renderer: &mut Renderer, look: &Look, level: f32, area: Rectangle) {
             width: (step - 2.0).max(1.0),
             ..inside
         };
+        let block = direction::flip(block, inside);
         paint::fill(renderer, block, paint::color(look.colors.accent));
     }
 }
@@ -85,6 +87,7 @@ impl<Message> Widget<Message, Theme, Renderer> for ProgressBar {
         }
         let mut filled = paint::shrink(area, 1.0);
         filled.width *= self.done;
+        let filled = direction::flip(filled, paint::shrink(area, 1.0));
         // Half a turn makes the gradient run from the top down.
         let shading = gradient::Linear::new(Radians(std::f32::consts::PI))
             .add_stop(0.0, paint::color(colors.accent_light))

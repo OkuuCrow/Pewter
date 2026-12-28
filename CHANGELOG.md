@@ -21,6 +21,8 @@
 - A multi-line text box.
 - Icons can be marked by dragging a box and carried as outlines.
 - Tree list columns that can be sorted and resized.
+- Right-to-left layout for buttons, marks, bars, sliders, tabs, lists, fields
+  and group boxes.
 - Holding a stepper arrow keeps counting.
 - Screen readers can read plain text.
 - A list with one row picked.

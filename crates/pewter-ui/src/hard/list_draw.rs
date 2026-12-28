@@ -10,6 +10,7 @@ use iced_accessibility::{A11yNode, A11yTree};
 use pewter_theme::{Look, metrics};
 
 use super::{EDGE, State, WIDTH, row_area};
+use crate::direction;
 use crate::fonts;
 use crate::hard::paint;
 
@@ -55,7 +56,8 @@ pub fn arrange<Message>(
             index,
         );
         let top = row.y + (row.height - node.size().height) / 2.0;
-        placed.push(node.move_to(Point::new(row.x + INDENT, top.round())));
+        let left = direction::start(INDENT, node.size().width, row.width);
+        placed.push(node.move_to(Point::new(row.x + left, top.round())));
     }
     layout::Node::with_children(Size::new(WIDTH, height), placed)
 }

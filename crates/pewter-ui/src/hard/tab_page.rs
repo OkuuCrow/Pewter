@@ -17,6 +17,7 @@ use pewter_theme::Look;
 
 use super::paint;
 use super::tab_keys::{self, Find, Give};
+use crate::direction;
 
 /// Space between the frame and what is on the page.
 const PADDING: f32 = 12.0;
@@ -125,8 +126,10 @@ impl<Message> Widget<Message, Theme, Renderer> for TabPage<'_, Message> {
         // The tabs overlap the frame's top line by one pixel.
         let frame_top = tabs_size.height - 1.0;
         let size = Size::new(width, frame_top + page_size.height + PADDING * 2.0);
-        let tabs = tabs.move_to(Point::new(TAB_INDENT, 0.0));
-        let page = page.move_to(Point::new(PADDING, frame_top + PADDING));
+        let left = direction::start(TAB_INDENT, tabs_size.width, width);
+        let tabs = tabs.move_to(Point::new(left, 0.0));
+        let left = direction::start(PADDING, page_size.width, width);
+        let page = page.move_to(Point::new(left, frame_top + PADDING));
         layout::Node::with_children(size, vec![tabs, page])
     }
 

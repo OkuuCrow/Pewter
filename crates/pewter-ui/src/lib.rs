@@ -3,6 +3,7 @@
 // Controls are in controls.rs; the widget code behind them is in hard/.
 
 mod controls;
+mod direction;
 mod fonts;
 pub mod glyphs;
 mod grids;
@@ -14,6 +15,7 @@ pub use controls::{
     radio, row, scroll_view, search_field, sheet, slider, spinner, split_view, status_line,
     stepper, tabs, text_area, text_field, tick_slider, toggle_button, toolbar, tooltip, tree_list,
 };
+pub use direction::{right_to_left, set_right_to_left};
 pub use grids::{color_picker, date_picker, day_of, icon_field, icon_grid};
 pub use hard::app::run;
 pub use hard::busy::Busy;

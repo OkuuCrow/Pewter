@@ -23,6 +23,7 @@ use pewter_theme::Look;
 
 use super::memory::Memory;
 use super::range_math::Limits;
+use crate::direction::right_to_left;
 
 #[path = "range_draw.rs"]
 mod draw;
@@ -31,6 +32,11 @@ mod draw;
 const FIRST_REPEAT: Duration = Duration::from_millis(400);
 /// The time between repeats after that.
 const NEXT_REPEAT: Duration = Duration::from_millis(90);
+
+/// Which way the Right arrow goes: up when reading left to right.
+fn forward() -> f32 {
+    if right_to_left() { -1.0 } else { 1.0 }
+}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Style {
@@ -92,7 +98,13 @@ impl<Message> Range<Message> {
             };
             self.change(self.value + step, shell);
         } else {
-            let value = self.limits.value_at(point.x, area.x, area.width);
+            // Measure from the side the slider starts on.
+            let across = if right_to_left() {
+                area.x + area.x + area.width - point.x
+            } else {
+                point.x
+            };
+            let value = self.limits.value_at(across, area.x, area.width);
             self.change(value, shell);
         }
     }
@@ -161,8 +173,10 @@ impl<Message> Range<Message> {
             return;
         };
         let wanted = match named {
-            key::Named::ArrowRight | key::Named::ArrowUp => self.value + self.limits.step,
-            key::Named::ArrowLeft | key::Named::ArrowDown => self.value - self.limits.step,
+            key::Named::ArrowUp => self.value + self.limits.step,
+            key::Named::ArrowDown => self.value - self.limits.step,
+            key::Named::ArrowRight => self.value + self.limits.step * forward(),
+            key::Named::ArrowLeft => self.value - self.limits.step * forward(),
             key::Named::Home => self.limits.min,
             key::Named::End => self.limits.max,
             _ => return,

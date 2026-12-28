@@ -6,6 +6,7 @@ use iced::widget::{Column, Row, container};
 use iced::{Element, Length};
 use pewter_theme::Look;
 
+use crate::direction::right_to_left;
 use crate::hard::busy::{Busy, Shape};
 use crate::hard::frame::{Frame, Kind as FrameKind};
 use crate::hard::group_box::GroupBox;
@@ -74,7 +75,7 @@ pub fn tabs<'a, Message: Clone + 'a>(
         let tab = Pressable::new(look, Kind::Tab(index == chosen), tab_name);
         row.push(tab.on_press(on_pick(index)).into());
     }
-    let row = Row::with_children(row).spacing(3).into();
+    let row = reading_order(Row::with_children(row).spacing(3).into());
     TabPage::new(look, name, on_pick, row, page).into()
 }
 
@@ -292,6 +293,11 @@ pub fn panel<'a, Message: 'a>(look: &Look, content: Element<'a, Message>) -> Ele
     let face = paint::color(look.colors.face);
     container(content)
         .padding(14)
+        .align_x(if right_to_left() {
+            iced::alignment::Horizontal::Right
+        } else {
+            iced::alignment::Horizontal::Left
+        })
         .width(Length::Fill)
         .height(Length::Fill)
         .style(move |_theme| container::Style {
@@ -303,13 +309,31 @@ pub fn panel<'a, Message: 'a>(look: &Look, content: Element<'a, Message>) -> Ele
 
 /// Controls side by side.
 pub fn row<'a, Message: 'a>(items: Vec<Element<'a, Message>>) -> Element<'a, Message> {
-    Row::with_children(items)
+    let row = Row::with_children(items)
         .spacing(10)
         .align_y(iced::Center)
-        .into()
+        .into();
+    reading_order(row)
+}
+
+/// Flips a row's parts when reading right to left.
+fn reading_order<'a, Message: 'a>(row: Element<'a, Message>) -> Element<'a, Message> {
+    if right_to_left() {
+        crate::hard::hover::mirrored_row(row)
+    } else {
+        row
+    }
 }
 
 /// Controls stacked top to bottom.
 pub fn column<'a, Message: 'a>(items: Vec<Element<'a, Message>>) -> Element<'a, Message> {
-    Column::with_children(items).spacing(12).into()
+    let side = if right_to_left() {
+        iced::Right
+    } else {
+        iced::Left
+    };
+    Column::with_children(items)
+        .spacing(12)
+        .align_x(side)
+        .into()
 }

@@ -7,6 +7,7 @@ use iced::{Element, Point, Rectangle, Renderer, Size};
 use pewter_theme::{Look, metrics};
 
 use super::Kind;
+use crate::direction;
 use crate::fonts;
 use crate::hard::glyph_draw;
 use crate::hard::paint;
@@ -74,6 +75,7 @@ pub fn arrange(kind: Kind, words: layout::Node) -> layout::Node {
         let height = text_size.height.max(metrics::CHECKBOX);
         let left = metrics::CHECKBOX + MARK_GAP;
         let size = Size::new(left + text_size.width, height);
+        let left = direction::start(left, text_size.width, size.width);
         let spot = Point::new(left, (height - text_size.height) / 2.0);
         return layout::Node::with_children(size, vec![words.move_to(spot)]);
     }

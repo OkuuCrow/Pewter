@@ -6,6 +6,7 @@ use iced::{Border, Element, Length, Padding};
 use pewter_theme::{Look, metrics};
 
 use super::{Purpose, TextField};
+use crate::direction::right_to_left;
 use crate::fonts;
 use crate::hard::paint;
 
@@ -55,6 +56,11 @@ pub fn input<'a, Message: Clone + 'a>(field: &TextField<Message>) -> Element<'a,
         .font(style.font)
         .size(style.size)
         .width(Length::Fixed(WIDTH))
+        .align_x(if right_to_left() {
+            iced::alignment::Horizontal::Right
+        } else {
+            iced::alignment::Horizontal::Left
+        })
         .padding(Padding::from([vertical, SIDE_PADDING]))
         .style(move |_theme, status| colors(&look, status));
     if let Some(on_input) = field.on_input {

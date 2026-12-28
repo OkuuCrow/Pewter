@@ -15,6 +15,7 @@ use iced_accessibility::{A11yNode, A11yTree};
 use pewter_theme::Look;
 
 use super::paint;
+use crate::direction;
 use crate::fonts;
 
 /// Space between the frame and what is inside it.
@@ -95,8 +96,10 @@ impl<Message> Widget<Message, Theme, Renderer> for GroupBox<'_, Message> {
         let width = content_size.width.max(title_size.width + TITLE_LEFT) + PADDING * 2.0;
         let content_top = title_size.height + PADDING / 2.0;
         let size = Size::new(width, content_top + content_size.height + PADDING);
-        let title = title.move_to(Point::new(TITLE_LEFT, 0.0));
-        let content = content.move_to(Point::new(PADDING, content_top));
+        let left = direction::start(TITLE_LEFT, title_size.width, width);
+        let title = title.move_to(Point::new(left, 0.0));
+        let left = direction::start(PADDING, content_size.width, width);
+        let content = content.move_to(Point::new(left, content_top));
         layout::Node::with_children(size, vec![title, content])
     }
 

@@ -22,6 +22,8 @@ mod input;
 
 /// What the wrapper adds.
 pub enum Extra<Message> {
+    /// Draws a row's parts from right to left.
+    Mirrored,
     Tooltip(String),
     ContextMenu {
         items: Vec<String>,
@@ -41,15 +43,25 @@ pub struct State {
 }
 
 pub struct Hover<'a, Message> {
-    look: Look,
+    /// Needed to draw a menu or a note.
+    look: Option<Look>,
     extra: Extra<Message>,
     content: Element<'a, Message>,
+}
+
+/// `row` with its parts drawn from right to left.
+pub fn mirrored_row<'a, Message: 'a>(row: Element<'a, Message>) -> Element<'a, Message> {
+    Element::new(Hover {
+        look: None,
+        extra: Extra::Mirrored,
+        content: row,
+    })
 }
 
 impl<'a, Message> Hover<'a, Message> {
     pub fn new(look: &Look, extra: Extra<Message>, content: Element<'a, Message>) -> Self {
         Hover {
-            look: look.clone(),
+            look: Some(look.clone()),
             extra,
             content,
         }
@@ -58,9 +70,20 @@ impl<'a, Message> Hover<'a, Message> {
     fn row_count(&self) -> usize {
         match &self.extra {
             Extra::ContextMenu { items, .. } => items.len(),
-            Extra::Tooltip(_) => 0,
+            Extra::Tooltip(_) | Extra::Mirrored => 0,
         }
     }
+}
+
+/// The same parts, each moved to the other side.
+fn mirrored(row: layout::Node) -> layout::Node {
+    let whole = row.size();
+    let parts = row.children().iter().map(|part| {
+        let area = part.bounds();
+        let x = whole.width - area.x - area.width;
+        part.clone().move_to(Point::new(x, area.y))
+    });
+    layout::Node::with_children(whole, parts.collect())
 }
 
 impl<Message> Widget<Message, Theme, Renderer> for Hover<'_, Message> {
@@ -103,6 +126,11 @@ impl<Message> Widget<Message, Theme, Renderer> for Hover<'_, Message> {
             return layout::Node::new(Size::ZERO);
         };
         let content = self.content.as_widget_mut().layout(child, renderer, limits);
+        let content = if matches!(self.extra, Extra::Mirrored) {
+            mirrored(content)
+        } else {
+            content
+        };
         layout::Node::with_children(content.size(), vec![content])
     }
 
@@ -177,7 +205,7 @@ impl<Message> Widget<Message, Theme, Renderer> for Hover<'_, Message> {
         match &self.extra {
             Extra::ContextMenu { items, on_pick } if state.menu.anchor.is_some() => {
                 Some(overlay::Element::new(Box::new(MenuList {
-                    look: &self.look,
+                    look: self.look.as_ref()?,
                     items,
                     checked: None,
                     state: &mut state.menu,
@@ -186,7 +214,7 @@ impl<Message> Widget<Message, Theme, Renderer> for Hover<'_, Message> {
             }
             Extra::Tooltip(words) if state.bubble_at.is_some() => {
                 Some(overlay::Element::new(Box::new(Bubble {
-                    look: &self.look,
+                    look: self.look.as_ref()?,
                     words,
                     at: state.bubble_at?,
                 })))

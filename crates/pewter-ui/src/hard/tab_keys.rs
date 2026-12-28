@@ -9,6 +9,8 @@ use iced::Rectangle;
 use iced::advanced::widget::{Id, Operation, operation::Focusable};
 use iced::keyboard::{self, key};
 
+use crate::direction::right_to_left;
+
 /// Finds which tab has the keyboard, and how many there are.
 #[derive(Default)]
 pub struct Find {
@@ -53,9 +55,14 @@ impl Operation for Give {
 /// The tab an arrow key leads to from the focused one. The ends do not wrap.
 pub fn next(found: &Find, pressed: &keyboard::Key) -> Option<usize> {
     let at = found.focused?;
-    match pressed {
-        keyboard::Key::Named(key::Named::ArrowLeft) => at.checked_sub(1),
-        keyboard::Key::Named(key::Named::ArrowRight) => Some(at + 1).filter(|to| *to < found.count),
-        _ => None,
+    let forward = match pressed {
+        keyboard::Key::Named(key::Named::ArrowLeft) => right_to_left(),
+        keyboard::Key::Named(key::Named::ArrowRight) => !right_to_left(),
+        _ => return None,
+    };
+    if forward {
+        Some(at + 1).filter(|to| *to < found.count)
+    } else {
+        at.checked_sub(1)
     }
 }

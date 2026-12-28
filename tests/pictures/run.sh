@@ -20,6 +20,7 @@ if [ "${1:-}" = "--shoot" ]; then
     picture=$3
     percent=$4
     page=${5:-1}
+    way=${6:-ltr}
     printf 'output HEADLESS-1 resolution %dx%d scale %s\ndefault_border none\n' \
         $((WIDTH * percent / 100)) $((HEIGHT * percent / 100)) "$scale" > "$WORK/sway.conf"
     sway -c "$WORK/sway.conf" > "$WORK/sway.log" 2>&1 &
@@ -29,7 +30,7 @@ if [ "${1:-}" = "--shoot" ]; then
     done
     export WAYLAND_DISPLAY=$(cd "$XDG_RUNTIME_DIR" && ls wayland-* | grep -v lock | head -1)
     export SWAYSOCK=$(ls "$XDG_RUNTIME_DIR"/sway-ipc.*.sock)
-    "$root/target/release/pewter-gallery" "$page" > "$WORK/gallery.log" 2>&1 &
+    "$root/target/release/pewter-gallery" "$page" "$way" > "$WORK/gallery.log" 2>&1 &
     gallery=$!
     # Keep taking pictures until two in a row are the same: drawing is done.
     sleep 2
@@ -53,6 +54,7 @@ check() {
     name=$1
     percent=$2
     page=$3
+    way=${4:-ltr}
     scale=$(printf '%d.%02d' $((percent / 100)) $((percent % 100)))
     work=$(mktemp -d)
     mkdir -m700 "$work/run"
@@ -60,7 +62,7 @@ check() {
     env -u WAYLAND_DISPLAY -u DISPLAY -u SWAYSOCK XDG_RUNTIME_DIR="$work/run" \
         XDG_CONFIG_HOME="$work" WORK="$work" WLR_BACKENDS=headless \
         WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman \
-        timeout 120 dbus-run-session -- "$here/run.sh" --shoot "$scale" "$new" "$percent" "$page" \
+        timeout 120 dbus-run-session -- "$here/run.sh" --shoot "$scale" "$new" "$percent" "$page" "$way" \
         > "$work/shoot.log" 2>&1
     expected="$here/expected/$name.png"
     if [ "$update" = "--update" ]; then
@@ -82,5 +84,6 @@ for percent in 100 125 150 200; do
 done
 check second-100 100 2
 check third-100 100 3
+check right-to-left-100 100 1 rtl
 echo "New pictures and differences are in $results"
 exit "$failed"

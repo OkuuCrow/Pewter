@@ -7,7 +7,7 @@ mod third;
 
 use pewter_ui::{
     BuiltInLook, Element, Limits, Look, Month, TextContent, TextEdit, TreeAsk, column, day_of, row,
-    toggle_button,
+    set_right_to_left, toggle_button,
 };
 
 const WINDOW_WIDTH: f32 = 1200.0;
@@ -171,6 +171,8 @@ fn view(gallery: &Gallery) -> Element<'_, Message> {
 }
 
 fn main() {
+    // `pewter-gallery 1 rtl` draws the first page for right-to-left reading.
+    set_right_to_left(std::env::args().nth(2).as_deref() == Some("rtl"));
     if let Err(error) = pewter_ui::run(start, update, view, WINDOW_WIDTH, WINDOW_HEIGHT) {
         eprintln!("The gallery could not start: {error}");
         std::process::exit(1);

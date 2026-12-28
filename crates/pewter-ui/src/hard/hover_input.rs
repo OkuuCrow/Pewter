@@ -26,6 +26,7 @@ pub fn handle<Message>(
     shell: &mut Shell<'_, Message>,
 ) {
     match extra {
+        Extra::Mirrored => {}
         Extra::Tooltip(_) => tooltip(state, event, cursor, area, shell),
         Extra::ContextMenu { items, on_pick } => {
             context(state, items, *on_pick, event, cursor, area, shell);
@@ -162,6 +163,7 @@ pub fn describe<Message>(
     area: Rectangle,
 ) -> A11yTree {
     match extra {
+        Extra::Mirrored => inside,
         Extra::Tooltip(words) => {
             if state.bubble_at.is_none() {
                 return inside;

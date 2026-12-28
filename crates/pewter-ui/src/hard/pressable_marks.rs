@@ -5,17 +5,19 @@ use iced::{Rectangle, Renderer};
 use pewter_theme::{Look, metrics};
 
 use super::Shown;
+use crate::direction;
 use crate::hard::paint;
 use crate::hard::pressable::Check;
 
 /// The square or circle at the left of a checkbox or radio.
 fn mark_area(area: Rectangle) -> Rectangle {
-    Rectangle {
+    let square = Rectangle {
         x: area.x,
         y: (area.y + (area.height - metrics::CHECKBOX) / 2.0).round(),
         width: metrics::CHECKBOX,
         height: metrics::CHECKBOX,
-    }
+    };
+    direction::flip(square, area)
 }
 
 fn mark_fill(look: &Look, shown: Shown) -> iced::Color {
@@ -146,6 +148,7 @@ pub fn triangle(renderer: &mut Renderer, look: &Look, shown: Shown, area: Rectan
                 height: length,
             }
         };
-        paint::fill(renderer, part, ink);
+        // A closed triangle points the way the words read.
+        paint::fill(renderer, direction::flip(part, square), ink);
     }
 }
