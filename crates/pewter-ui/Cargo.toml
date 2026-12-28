@@ -1,0 +1,31 @@
+[package]
+name = "pewter-ui"
+description = "Every Pewter control. The only crate that imports the toolkit."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+pewter-theme.workspace = true
+
+# Pinned in docs/decisions/0001-toolkit.md.
+[dependencies.iced]
+git = "https://github.com/pop-os/iced"
+rev = "0fd022eb8c086ca9c6a0312adb2e0597977beb25"
+default-features = false
+features = ["tiny-skia", "tokio", "winit", "wayland", "a11y", "advanced"]
+
+[dependencies.iced_accessibility]
+git = "https://github.com/pop-os/iced"
+rev = "0fd022eb8c086ca9c6a0312adb2e0597977beb25"
+
+# "single-instance" is needed for input methods on layer surfaces.
+[dependencies.iced_winit]
+git = "https://github.com/pop-os/iced"
+rev = "0fd022eb8c086ca9c6a0312adb2e0597977beb25"
+default-features = false
+features = ["single-instance"]
+
+[lints]
+workspace = true

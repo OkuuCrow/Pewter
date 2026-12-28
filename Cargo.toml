@@ -2,7 +2,7 @@
 
 [workspace]
 resolver = "3"
-members = ["crates/pewter-theme"]
+members = ["crates/pewter-theme", "crates/pewter-ui", "crates/apps/gallery"]
 # These have their own workspaces or are copied upstream code.
 exclude = ["spikes", "vendor"]
 
@@ -13,6 +13,8 @@ license = "GPL-3.0-or-later"
 publish = false
 
 [workspace.dependencies]
+pewter-theme = { path = "crates/pewter-theme" }
+pewter-ui = { path = "crates/pewter-ui" }
 serde = { version = "1.0", features = ["derive"] }
 toml = "1.2"
 
@@ -31,3 +33,10 @@ indexing_slicing = "deny"
 # These two back up the "keep functions small" rule in section 4.7.
 too_many_lines = "warn"
 cognitive_complexity = "warn"
+
+# Fixes to the toolkit we depend on. See docs/decisions/0001-toolkit.md.
+[patch."https://github.com/pop-os/iced"]
+iced_winit = { path = "vendor/iced_winit" }
+
+[patch."https://github.com/wash2/accesskit"]
+accesskit_unix = { path = "vendor/accesskit_unix" }

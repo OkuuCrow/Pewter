@@ -1,0 +1,43 @@
+# How pewter-ui controls work
+
+The code is in `crates/pewter-ui/src/hard/`. This page explains the ideas
+behind it, for someone who has written some Rust but never a toolkit widget.
+
+## The program loop
+
+An app is three things: a **state** (a plain struct), an **update** function
+that changes the state when a **message** arrives, and a **view** function that
+describes what the window should look like for that state. Controls never change
+the state themselves. A button only says "I was pressed" by sending the message
+you gave it. `hard/app.rs` connects your three things to the toolkit.
+
+## Widgets are rebuilt all the time
+
+After a message, `view` runs again and builds brand new widgets. So a widget
+cannot remember anything in its own fields. The toolkit keeps a small box of
+state next to each widget's position and hands it back every time. Ours is
+`Memory`: the ID, whether the mouse button is held on it, and whether it has
+keyboard focus.
+
+The ID matters more than it looks. A screen reader reads the list of controls,
+and later says "press number 41". If each rebuild made a new ID, number 41
+would no longer exist and nothing would happen.
+
+## One widget, five controls
+
+Buttons, default buttons, toggles, checkboxes and radios differ in how they are
+drawn but not in how they are used. `hard/pressable.rs` handles input once.
+`pressable_draw.rs` draws them, and `pressable_a11y.rs` describes them to
+screen readers.
+
+A click counts only if the mouse button is **released** over the control. That
+way you can change your mind by dragging away before letting go.
+
+## What a new control must do
+
+1. Work with the mouse.
+2. Work with only the keyboard: Tab reaches it, Space or Enter uses it.
+3. Tell screen readers its name, role and state.
+4. Look right in all four looks. Add it to the gallery and look.
+5. Have no colors or sizes written into it: take them from the look and from
+   `pewter-theme`'s metrics.

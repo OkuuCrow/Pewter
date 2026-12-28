@@ -1,0 +1,13 @@
+[package]
+name = "pewter-gallery"
+description = "Shows every Pewter control in all four looks"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+pewter-ui.workspace = true
+
+[lints]
+workspace = true
