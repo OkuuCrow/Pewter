@@ -186,6 +186,18 @@ fn tab(renderer: &mut Renderer, look: &Look, shown: Shown, area: Rectangle, chos
     let inside = paint::shrink(area, 1.0);
     let (hi, lo) = (paint::color(colors.hi), paint::color(colors.lo));
     paint::bevel(renderer, inside, 4.0, hi, lo);
+    if chosen {
+        // Paint over the outline and shadow along the bottom, so the chosen
+        // tab opens into the page under it.
+        let opening = Rectangle {
+            x: area.x + 1.0,
+            // Three rows, because the tab may not sit on a whole pixel.
+            y: area.y + area.height - 3.0,
+            width: area.width - 2.0,
+            height: 3.0,
+        };
+        paint::fill(renderer, opening, paint::color(face));
+    }
     if shown.focused {
         let ring = paint::shrink(area, 3.0);
         paint::bevel(renderer, ring, 0.0, edge, edge);

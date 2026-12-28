@@ -13,6 +13,7 @@ use crate::hard::pressable::{Check, Kind, Pressable};
 use crate::hard::progress::ProgressBar;
 use crate::hard::range::{Range, Style};
 use crate::hard::range_math::Limits;
+use crate::hard::tab_page::TabPage;
 use crate::hard::text_field::{Purpose, TextField};
 
 /// A push button. It is disabled until `.on_press(..)` is added.
@@ -38,9 +39,23 @@ pub fn radio<'a, Message: 'a>(look: &Look, name: &str, picked: bool) -> Pressabl
     Pressable::new(look, Kind::Radio(picked), name)
 }
 
-/// One tab of a row of tabs. `chosen` is true for the page being shown.
-pub fn tab<'a, Message: 'a>(look: &Look, name: &str, chosen: bool) -> Pressable<'a, Message> {
-    Pressable::new(look, Kind::Tab(chosen), name)
+/// A row of tabs over the page belonging to the chosen one. `on_pick` is sent
+/// the number of the tab that was pressed.
+pub fn tabs<'a, Message: Clone + 'a>(
+    look: &Look,
+    name: &str,
+    names: &[&str],
+    chosen: usize,
+    on_pick: fn(usize) -> Message,
+    page: Element<'a, Message>,
+) -> Element<'a, Message> {
+    let mut row = Vec::new();
+    for (index, tab_name) in names.iter().enumerate() {
+        let tab = Pressable::new(look, Kind::Tab(index == chosen), tab_name);
+        row.push(tab.on_press(on_pick(index)).into());
+    }
+    let row = Row::with_children(row).spacing(3).into();
+    TabPage::new(look, name, row, page).into()
 }
 
 /// A triangle with words, for showing and hiding what is under it.

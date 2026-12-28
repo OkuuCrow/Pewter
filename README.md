@@ -14,7 +14,7 @@ built on Wayland.
 
 ## What runs today
 
-![The control gallery, showing buttons, checkboxes, radio buttons, progress bars, tabs, sliders and steppers in the Pewter, Polished, Slate and Midnight looks](docs/images/gallery.png)
+![The control gallery, showing buttons, checkboxes, radio buttons, progress bars, tabs, sliders, text fields and lists in the Pewter, Polished, Slate and Midnight looks](tests/pictures/expected/gallery-200.png)
 
 This is `pewter-gallery`, the same controls drawn in all four looks:
 

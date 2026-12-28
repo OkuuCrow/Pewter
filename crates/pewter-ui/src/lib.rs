@@ -8,7 +8,7 @@ mod hard;
 
 pub use controls::{
     button, checkbox, column, default_button, disclosure, group_box, label, list, panel,
-    password_field, progress_bar, radio, row, search_field, slider, stepper, tab, text_field,
+    password_field, progress_bar, radio, row, search_field, slider, stepper, tabs, text_field,
     tick_slider, toggle_button,
 };
 pub use hard::app::run;

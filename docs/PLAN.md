@@ -28,8 +28,8 @@ does not try every control all three ways.
 - [x] Slider (plain and with ticks), stepper (no repeat while held yet)
 - [x] Disclosure triangle
 - [x] Group box
-- [ ] Tabs: the tabs work, but there is no page frame joined to them, so they
-      look like buttons. Arrow keys do not move between them
+- [x] Tabs joined to their page
+- [ ] Arrow keys moving between tabs (Tab and Space or Enter work)
 - [ ] Label and panel: shown, but no screen reader text yet
 - [ ] Icon button
 - [ ] Progress bar "working" stripes

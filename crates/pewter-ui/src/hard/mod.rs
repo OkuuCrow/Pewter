@@ -10,4 +10,5 @@ pub mod pressable;
 pub mod progress;
 pub mod range;
 pub mod range_math;
+pub mod tab_page;
 pub mod text_field;

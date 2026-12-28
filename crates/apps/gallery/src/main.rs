@@ -4,11 +4,11 @@
 use pewter_ui::{
     BuiltInLook, Check, Element, Limits, Look, Preview, button, checkbox, column, default_button,
     disclosure, group_box, label, list, panel, password_field, progress_bar, radio, row,
-    search_field, slider, stepper, tab, text_field, tick_slider, toggle_button,
+    search_field, slider, stepper, tabs, text_field, tick_slider, toggle_button,
 };
 
 const WINDOW_WIDTH: f32 = 1200.0;
-const WINDOW_HEIGHT: f32 = 940.0;
+const WINDOW_HEIGHT: f32 = 980.0;
 const PERCENT: Limits = Limits {
     min: 0.0,
     max: 100.0,
@@ -131,13 +131,11 @@ fn marks<'a>(look: &Look, checked: bool) -> Vec<Element<'a, Message>> {
     ]
 }
 
-fn tabs<'a>(look: &Look, page: usize) -> Element<'a, Message> {
-    let mut shown = Vec::new();
-    for (index, name) in ["Looks", "Fonts", "Sounds"].into_iter().enumerate() {
-        let control = tab(look, name, index == page).on_press(Message::ShowPage(index));
-        shown.push(control.into());
-    }
-    row(shown)
+fn pages<'a>(look: &Look, page: usize) -> Element<'a, Message> {
+    let names = ["Looks", "Fonts", "Sounds"];
+    let words = format!("The {} page", names.get(page).unwrap_or(&""));
+    let content = label(look, &words);
+    tabs(look, "Settings", &names, page, Message::ShowPage, content)
 }
 
 fn numbers<'a>(look: &Look, volume: f32) -> Element<'a, Message> {
@@ -189,7 +187,7 @@ fn one_look<'a>(gallery: &Gallery, look: &Look) -> Element<'a, Message> {
     items.extend(buttons(look, gallery.presses));
     items.extend(marks(look, gallery.checked));
     items.push(progress_bar(look, "Copying", 0.7));
-    items.push(tabs(look, gallery.page));
+    items.push(pages(look, gallery.page));
     items.push(numbers(look, gallery.volume));
     items.push(fields(look, &gallery.typed));
     items.push(details(look, gallery.open));
