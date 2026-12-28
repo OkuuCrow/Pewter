@@ -40,3 +40,9 @@ iced_winit = { path = "vendor/iced_winit" }
 
 [patch."https://github.com/wash2/accesskit"]
 accesskit_unix = { path = "vendor/accesskit_unix" }
+
+# Libraries are built with optimization even while developing. Without it the
+# software renderer needs most of a second to put a changed frame on screen.
+# Our own code stays quick to build and easy to debug.
+[profile.dev.package."*"]
+opt-level = 3
