@@ -11,9 +11,16 @@ done and what is not.
 
 You need stable Rust and a few system packages. On Fedora:
 
-    sudo dnf install gcc pkgconf-pkg-config wayland-devel libxkbcommon-devel \
-        fontconfig-devel freetype-devel
+    sudo dnf install cargo rustc gcc pkgconf-pkg-config wayland-devel \
+        libxkbcommon-devel
     cargo test
+
+To see the controls so far in all four looks, in a normal window:
+
+    cargo run -p pewter-gallery
+
+On a Fedora system where you would rather not install development packages, do
+both inside a toolbox (`toolbox create`, then `toolbox enter`).
 
 ## License
 
