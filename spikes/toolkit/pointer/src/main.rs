@@ -1,5 +1,6 @@
 // A virtual mouse for test scripts. It reads commands from standard input, one
-// per line: "move X Y", "down", "up", "wait MILLISECONDS". It stays connected
+// per line: "move X Y", "down", "up",
+// "rightdown", "rightup", "wait MILLISECONDS". It stays connected
 // until input ends, so the test compositor keeps having a pointer.
 
 use std::io::BufRead;
@@ -15,6 +16,7 @@ use wayland_protocols_wlr::virtual_pointer::v1::client::{
 
 /// The Linux input code for the left mouse button.
 const LEFT_BUTTON: u32 = 0x110;
+const RIGHT_BUTTON: u32 = 0x111;
 /// The size of the test screen that "move" positions are measured against.
 const SCREEN: (u32, u32) = (800, 600);
 
@@ -64,6 +66,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             }
             ["down"] => pointer.button(time, LEFT_BUTTON, ButtonState::Pressed),
             ["up"] => pointer.button(time, LEFT_BUTTON, ButtonState::Released),
+            ["rightdown"] => pointer.button(time, RIGHT_BUTTON, ButtonState::Pressed),
+            ["rightup"] => pointer.button(time, RIGHT_BUTTON, ButtonState::Released),
             ["wait", milliseconds] => sleep(Duration::from_millis(milliseconds.parse()?)),
             _ => return Err(format!("unknown command: {line}").into()),
         }

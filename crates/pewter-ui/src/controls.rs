@@ -8,6 +8,7 @@ use pewter_theme::Look;
 use crate::hard::busy::{Busy, Shape};
 use crate::hard::frame::{Frame, Kind as FrameKind};
 use crate::hard::group_box::GroupBox;
+use crate::hard::hover::{Extra, Hover};
 use crate::hard::label::Label;
 use crate::hard::list::List;
 use crate::hard::menu_button::MenuButton;
@@ -166,6 +167,27 @@ pub fn menu<'a, Message: 'a>(
     on_pick: fn(usize) -> Message,
 ) -> Element<'a, Message> {
     MenuButton::new(look, name, items, None, on_pick).into()
+}
+
+/// Adds a note that appears when the mouse rests on `content`.
+pub fn tooltip<'a, Message: 'a>(
+    look: &Look,
+    words: &str,
+    content: Element<'a, Message>,
+) -> Element<'a, Message> {
+    Hover::new(look, Extra::Tooltip(words.to_string()), content).into()
+}
+
+/// Adds a menu that opens on `content` with the right mouse button, the menu
+/// key, or Shift+F10.
+pub fn context_menu<'a, Message: 'a>(
+    look: &Look,
+    items: &[&str],
+    on_pick: fn(usize) -> Message,
+    content: Element<'a, Message>,
+) -> Element<'a, Message> {
+    let items = items.iter().map(|item| item.to_string()).collect();
+    Hover::new(look, Extra::ContextMenu { items, on_pick }, content).into()
 }
 
 /// A strip of controls along the top of a window.

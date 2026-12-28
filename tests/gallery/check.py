@@ -328,6 +328,30 @@ def check_menus():
           settles(lambda: find("Last command: Duplicate", "label") is not None))
 
 
+def check_hover():
+    area = box(find("Back", "button"))
+    send_mouse(move_to(area.x + area.width / 2, area.y + area.height / 2))
+
+    def tips():
+        return [node.get_name() for node in walk(Atspi.get_desktop(0))
+                if node.get_role_name() == "tool tip"]
+
+    check("mouse: resting on a control shows its tooltip",
+          settles(lambda: "Go to the folder above" in tips()))
+    send_mouse(move_to(600, 900))
+    check("mouse: moving away hides the tooltip", settles(lambda: tips() == []))
+
+    area = box(find("Last command: Duplicate", "label"))
+    spot = move_to(area.x + 20, area.y + area.height / 2)
+    send_mouse(spot, "rightdown", "rightup")
+    check("mouse: the right button opens a context menu",
+          settles(lambda: len(menu_rows()) == 3))
+    key("Down")
+    key("Return")
+    check("keyboard: a context menu row can be picked",
+          settles(lambda: find("Last command: Open", "label") is not None))
+
+
 def show_second_page():
     click(find("Second page", "toggle button"))
     check("mouse: the second page opens",
@@ -344,7 +368,7 @@ send_mouse(move_to(600, 750))
 
 for test in (check_label, check_disabled, check_checkbox, check_slider, check_stepper, check_tabs_and_triangle,
              check_tab_key, check_group, check_text_fields, check_list,
-             show_second_page, check_scroll, check_menus, check_frames):
+             show_second_page, check_scroll, check_menus, check_hover, check_frames):
     try:
         test()
     except Exception as error:

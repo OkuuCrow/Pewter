@@ -37,7 +37,7 @@ does not try every control all three ways.
       cannot yet let one edit them)
 - [ ] Multi-line text
 - [x] Pop-up menu and menu (no submenus yet)
-- [ ] Context menu, tooltip
+- [x] Context menu, tooltip
 - [x] Scroll bar and scroll view (arrows at each end; tabbing to a control that
       is scrolled out of sight does not bring it into view)
 - [ ] Split view
