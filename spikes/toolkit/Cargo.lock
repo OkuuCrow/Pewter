@@ -29,7 +29,6 @@ dependencies = [
 [[package]]
 name = "accesskit_atspi_common"
 version = "0.15.0"
-source = "git+https://github.com/wash2/accesskit?rev=aa3b163#aa3b163423c6a1cf5c8557d597dafbf6e21fd357"
 dependencies = [
  "accesskit",
  "accesskit_consumer",

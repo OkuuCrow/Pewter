@@ -14,7 +14,7 @@ compositor crash as something that can lose work, so it must not happen.
 
 ## Out of date or incomplete
 
-- **4.2:** the default toolkit needs six workarounds. See
+- **4.2:** the default toolkit needs seven workarounds. See
   [decisions/0001-toolkit.md](decisions/0001-toolkit.md).
 - **4.1 and 25:** Smithay at the pinned commit has no code for color-management,
   color-representation, tearing-control, ext-workspace, wlr foreign toplevel

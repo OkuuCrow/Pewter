@@ -52,9 +52,8 @@ does not try every control all three ways.
 
 ### Known bugs
 
-- [ ] A screen reader is told a disabled **button** is enabled. AccessKit's
-      Linux adapter (`atspi-common/src/node.rs`) reports "disabled" only for
-      roles that can be read-only. The button still cannot be pressed.
+- [x] A screen reader was told a disabled button is enabled. Fixed by patching
+      AccessKit's Linux adapter (`vendor/accesskit_atspi_common`).
 
 - [ ] When an app lags, a mouse press can be given the mouse's **newer**
       position, so a quick press-and-drag can be missed. The toolkit hands every

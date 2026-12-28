@@ -1,6 +1,6 @@
 # 0001: Interface toolkit
 
-Date: 2026-12-28. Status: chosen, with six workarounds and one build setting.
+Date: 2026-12-28. Status: chosen, with seven workarounds and one build setting.
 
 ## Decision
 
@@ -29,6 +29,7 @@ through the accessibility tree. All passed.
 | A screen reader's "press" waits until something else wakes the app | `vendor/iced_winit` |
 | The focused widget is never reported, only the window | `vendor/iced_winit` |
 | Window events never reach the adapter, so no window is marked active | `vendor/iced_winit` |
+| Disabled buttons are reported to screen readers as enabled | `vendor/accesskit_atspi_common` |
 | Built without optimization, the software renderer takes up to 0.9 s per frame at 1200 × 760 | Optimize libraries in development builds (`Cargo.toml`) |
 
 With optimization, a release build of the gallery took about 8 ms for a small

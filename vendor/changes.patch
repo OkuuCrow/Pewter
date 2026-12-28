@@ -244,3 +244,17 @@ diff -ru upstream/iced_winit/lib.rs pewter/iced_winit/lib.rs
 +        }
 +    });
 +}
+diff -ru upstream/accesskit_atspi_common/node.rs pewter/accesskit_atspi_common/node.rs
+--- upstream/accesskit_atspi_common/node.rs	2026-12-28 15:31:47.045390899 -0500
++++ pewter/accesskit_atspi_common/node.rs	2026-12-28 15:31:47.046088123 -0500
+@@ -349,7 +349,9 @@
+ 
+         if state.is_read_only_supported() && state.is_read_only_or_disabled() {
+             atspi_state.insert(State::ReadOnly);
+-        } else {
++        } else if !state.is_disabled() {
++            // Pewter patch: without the check above, a disabled button (or any
++            // control that cannot be read-only) was reported as enabled.
+             atspi_state.insert(State::Enabled | State::Sensitive);
+         }
+ 

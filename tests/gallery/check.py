@@ -96,6 +96,12 @@ def check(what, passed):
         failures.append(what)
 
 
+def check_disabled():
+    button = find("Disabled", "button")
+    check("reader: a disabled button is reported as disabled",
+          not has(button, Atspi.StateType.ENABLED))
+
+
 def check_checkbox():
     mark = find("Click me", "check box")
 
@@ -235,7 +241,7 @@ if not settles(lambda: find("Click me", "check box"), seconds=90):
 pause()
 send_mouse(move_to(600, 750))
 
-for test in (check_checkbox, check_slider, check_stepper, check_tabs_and_triangle,
+for test in (check_disabled, check_checkbox, check_slider, check_stepper, check_tabs_and_triangle,
              check_tab_key, check_group, check_text_fields, check_list):
     try:
         test()

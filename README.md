@@ -182,7 +182,7 @@ left alone. The top of each script lists the packages it needs.
 | `docs/` | Plan, decision records, and learning pages |
 | `spikes/` | Throwaway experiments kept as tests |
 | `tests/` | End to end tests |
-| `vendor/` | Patched copies of two libraries, each with a note saying why |
+| `vendor/` | Patched copies of three libraries, each with a note saying why |
 
 Pewter makes [no network connections](docs/network.md).
 
