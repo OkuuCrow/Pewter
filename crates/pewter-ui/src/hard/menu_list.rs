@@ -113,11 +113,23 @@ impl<Message> MenuList<'_, Message> {
 
 /// One line of words, its left side and middle at `at`.
 pub fn words(renderer: &mut Renderer, look: &Look, words: &str, at: Point, ink: iced::Color) {
+    words_in(renderer, look, words, at, ink, WIDTH * 2.0);
+}
+
+/// Like `words`, cut off after `width`.
+pub fn words_in(
+    renderer: &mut Renderer,
+    look: &Look,
+    words: &str,
+    at: Point,
+    ink: iced::Color,
+    width: f32,
+) {
     let style = fonts::heading(look);
     let line = text::Text {
         content: words.to_string(),
         // A real width, so the toolkit knows which pixels to repaint.
-        bounds: Size::new(WIDTH * 2.0, metrics::MENU_ITEM_HEIGHT),
+        bounds: Size::new(width, metrics::MENU_ITEM_HEIGHT),
         size: style.size.into(),
         line_height: text::LineHeight::default(),
         font: style.font,
@@ -129,7 +141,7 @@ pub fn words(renderer: &mut Renderer, look: &Look, words: &str, at: Point, ink: 
     };
     let clip = Rectangle::new(
         Point::new(at.x, at.y - metrics::MENU_ITEM_HEIGHT / 2.0),
-        Size::new(WIDTH * 2.0, metrics::MENU_ITEM_HEIGHT),
+        Size::new(width.max(0.0), metrics::MENU_ITEM_HEIGHT),
     );
     renderer.fill_text(line, at, ink, clip);
 }

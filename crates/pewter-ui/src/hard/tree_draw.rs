@@ -7,7 +7,7 @@ use pewter_theme::metrics;
 
 use super::input::INDENT;
 use super::{State, TreeList, TreeRow};
-use crate::hard::menu_list::words;
+use crate::hard::menu_list::words_in;
 use crate::hard::paint;
 
 fn bounds(area: Rectangle) -> Rect {
@@ -61,7 +61,16 @@ impl<Message> TreeList<Message> {
             triangle(renderer, middle, open, ink);
         }
         let at = Point::new(left + INDENT + 2.0, area.center_y());
-        words(renderer, &self.look, &row.name, at, ink);
+        let room = match self.columns.list.first() {
+            Some(first) => first.width - (at.x - area.x),
+            None => area.width - (at.x - area.x),
+        };
+        words_in(renderer, &self.look, &row.name, at, ink, room);
+        for (index, cell) in row.cells.iter().enumerate() {
+            let column = self.columns.heading(area, index + 1);
+            let at = Point::new(column.x + 6.0, area.center_y());
+            words_in(renderer, &self.look, cell, at, ink, column.width - 8.0);
+        }
     }
 
     pub(super) fn paint(&self, renderer: &mut Renderer, focused: bool, area: Rectangle) {
@@ -70,16 +79,22 @@ impl<Message> TreeList<Message> {
         let paper = paint::color(colors.paper);
         paint::rounded(renderer, area, 0.0, paper, Some(paint::color(edge)));
         for (index, row) in self.rows.iter().enumerate() {
-            self.row(renderer, index, row, Self::row_area(area, index));
+            self.row(renderer, index, row, self.row_area(area, index));
         }
+        self.columns.draw(renderer, &self.look, area);
     }
 
     pub(super) fn describe(&self, state: &State, area: Rectangle) -> A11yTree {
         let mut items = Vec::new();
         for (index, (row, id)) in self.rows.iter().zip(&state.ids).enumerate() {
             let mut node = Node::new(Role::TreeItem);
-            node.set_label(row.name.clone());
-            node.set_bounds(bounds(Self::row_area(area, index)));
+            // A screen reader hears the whole row, name first.
+            let mut label = row.name.clone();
+            for cell in &row.cells {
+                label = format!("{label}, {cell}");
+            }
+            node.set_label(label);
+            node.set_bounds(bounds(self.row_area(area, index)));
             node.set_selected(self.picked == index);
             node.set_level(usize::from(row.depth) + 1);
             node.add_action(Action::Click);
@@ -97,11 +112,14 @@ impl<Message> TreeList<Message> {
         let mut node = Node::new(Role::Tree);
         node.set_label(self.name.clone());
         node.set_bounds(bounds(Rectangle {
-            height: self.rows.len() as f32 * metrics::LIST_ROW + 2.0,
+            height: self.columns.height() + self.rows.len() as f32 * metrics::LIST_ROW + 2.0,
             ..area
         }));
         node.add_action(Action::Focus);
         let tree = A11yNode::new(node, state.memory.id.clone());
-        A11yTree::node_with_child_tree(tree, A11yTree::join(items.into_iter()))
+        let headings = self.columns.describe(&state.heading_ids, area);
+        let rows = A11yTree::join(items.into_iter());
+        let inside = A11yTree::join([headings, rows].into_iter());
+        A11yTree::node_with_child_tree(tree, inside)
     }
 }

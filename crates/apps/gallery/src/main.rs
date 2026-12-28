@@ -36,6 +36,8 @@ struct Gallery {
     /// Which folders of the tree are open, and which row is picked.
     folders: [bool; 2],
     branch: usize,
+    widths: [f32; 2],
+    sorted: (usize, bool),
     split: f32,
     notes: TextContent,
     marked: Vec<usize>,
@@ -100,6 +102,8 @@ fn start() -> Gallery {
         day: None,
         folders: [true, false],
         branch: 0,
+        widths: [140.0, 80.0],
+        sorted: (0, true),
         split: 90.0,
         marked: Vec::new(),
         notes: TextContent::with_text("Dear diary,\nit works."),
@@ -124,7 +128,13 @@ fn update(gallery: &mut Gallery, message: Message) {
         }
         Message::PickDay(square) => gallery.day = day_of(gallery.month, square),
         Message::Tree(TreeAsk::Pick(row)) => gallery.branch = row,
-        Message::Tree(TreeAsk::Toggle(row)) => third::toggle(&mut gallery.folders, row),
+        Message::Tree(TreeAsk::Toggle(row)) => third::toggle(gallery, row),
+        Message::Tree(TreeAsk::Sort(column, up)) => gallery.sorted = (column, up),
+        Message::Tree(TreeAsk::Resize(column, width)) => {
+            if let Some(slot) = gallery.widths.get_mut(column) {
+                *slot = width;
+            }
+        }
         Message::MoveSplit(left) => gallery.split = left,
         Message::EditNotes(edit) => gallery.notes.perform(edit),
         Message::Mark(marked) => gallery.marked = marked,

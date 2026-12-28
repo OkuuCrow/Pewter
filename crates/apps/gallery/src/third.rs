@@ -1,8 +1,8 @@
 // The third page of the gallery: grids, pickers, trees, and split views.
 
 use pewter_ui::{
-    Color, Element, Look, TreeRow, color_picker, column, date_picker, glyphs, icon_field,
-    icon_grid, label, panel, split_view, text_area, tree_list,
+    Color, Column, Columns, Element, Look, TreeRow, color_picker, column, date_picker, glyphs,
+    icon_field, icon_grid, label, panel, split_view, text_area, tree_list,
 };
 
 use super::{Gallery, Message};
@@ -53,44 +53,91 @@ fn pickers<'a>(gallery: &Gallery, look: &Look) -> Vec<Element<'a, Message>> {
     ]
 }
 
-/// The rows of the tree that can be seen, given which folders are open.
-fn rows(folders: [bool; 2]) -> Vec<TreeRow> {
-    let row = |name: &str, depth, open| TreeRow {
+/// A file in the pretend folders: its name and its size in kilobytes.
+type File = (&'static str, u16);
+
+const DOCUMENTS: [File; 2] = [("Letter", 12), ("Recipe", 3)];
+const PICTURES: [File; 1] = [("Cat", 240)];
+
+fn row(name: &str, depth: u8, open: Option<bool>, size: String) -> TreeRow {
+    TreeRow {
         name: name.to_string(),
         depth,
         open,
-    };
-    let [documents, pictures] = folders;
-    let mut rows = vec![row("Documents", 0, Some(documents))];
-    if documents {
-        rows.push(row("Letter", 1, None));
-        rows.push(row("Recipe", 1, None));
+        cells: vec![size],
     }
-    rows.push(row("Pictures", 0, Some(pictures)));
-    if pictures {
-        rows.push(row("Cat", 1, None));
+}
+
+/// The rows of the tree that can be seen, in the chosen order. A real app
+/// would sort its own files the same way.
+fn rows(folders: [bool; 2], sorted: (usize, bool)) -> Vec<TreeRow> {
+    let (column, smallest_first) = sorted;
+    let mut rows = Vec::new();
+    let mut names = [("Documents", &DOCUMENTS[..]), ("Pictures", &PICTURES[..])];
+    if !smallest_first && column == 0 {
+        names.reverse();
+    }
+    for (folder, files) in names {
+        let [documents, pictures] = folders;
+        let open = if folder == "Documents" {
+            documents
+        } else {
+            pictures
+        };
+        rows.push(row(folder, 0, Some(open), String::new()));
+        if !open {
+            continue;
+        }
+        let mut files = files.to_vec();
+        files.sort_by_key(|(name, size)| (if column == 1 { *size } else { 0 }, *name));
+        if !smallest_first {
+            files.reverse();
+        }
+        for (name, size) in files {
+            rows.push(row(name, 1, None, format!("{size} KB")));
+        }
     }
     rows
 }
 
 /// Opens or closes the folder shown on row `row`.
-pub fn toggle(folders: &mut [bool; 2], row: usize) {
-    let name = rows(*folders).get(row).map(|row| row.name.clone());
-    let [documents, pictures] = folders;
-    match name.as_deref() {
+pub fn toggle(gallery: &mut Gallery, row: usize) {
+    let shown = rows(gallery.folders, gallery.sorted);
+    let name = shown.get(row).map(|row| row.name.as_str());
+    let [documents, pictures] = &mut gallery.folders;
+    match name {
         Some("Documents") => *documents = !*documents,
         Some("Pictures") => *pictures = !*pictures,
         _ => {}
     }
 }
 
+fn columns(gallery: &Gallery) -> Columns {
+    let [name, size] = gallery.widths;
+    let column = |title: &str, width| Column {
+        title: title.to_string(),
+        width,
+    };
+    Columns {
+        list: vec![column("Name", name), column("Size", size)],
+        sorted: gallery.sorted,
+    }
+}
+
 fn shapes<'a>(gallery: &'a Gallery, look: &Look) -> Vec<Element<'a, Message>> {
-    let tree = rows(gallery.folders);
+    let tree = rows(gallery.folders, gallery.sorted);
     let branch = tree.get(gallery.branch).map_or("", |row| row.name.as_str());
     let words = format!("Branch: {branch}");
     let panes = [label(look, "Left side"), label(look, "Right side")];
     vec![
-        tree_list(look, "Folders", tree, gallery.branch, Message::Tree),
+        tree_list(
+            look,
+            "Folders",
+            tree,
+            columns(gallery),
+            gallery.branch,
+            Message::Tree,
+        ),
         label(look, &words),
         split_view(
             look,

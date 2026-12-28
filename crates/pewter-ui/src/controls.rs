@@ -23,6 +23,7 @@ use crate::hard::split::Split;
 use crate::hard::tab_page::TabPage;
 use crate::hard::text_area::TextArea;
 use crate::hard::text_field::{Purpose, TextField};
+use crate::hard::tree_columns::Columns;
 use crate::hard::tree_list::{TreeAsk, TreeList, TreeRow};
 
 /// A push button. It is disabled until `.on_press(..)` is added.
@@ -205,14 +206,18 @@ pub fn context_menu<'a, Message: 'a>(
 }
 
 /// A list where rows can hold other rows. Pass only the rows that can be seen.
+/// For columns with headings, give `columns`; `Columns::default()` has none.
 pub fn tree_list<'a, Message: 'a>(
     look: &Look,
     name: &str,
     rows: Vec<TreeRow>,
+    columns: Columns,
     picked: usize,
     on_ask: fn(TreeAsk) -> Message,
 ) -> Element<'a, Message> {
-    TreeList::new(look, name, rows, picked, on_ask).into()
+    TreeList::new(look, name, rows, picked, on_ask)
+        .columns(columns)
+        .into()
 }
 
 /// Two panes with a bar between them that can be dragged. `left` is how wide

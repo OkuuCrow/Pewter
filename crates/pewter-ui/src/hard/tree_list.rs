@@ -15,6 +15,7 @@ use iced_accessibility::A11yTree;
 use pewter_theme::{Look, metrics};
 
 use super::memory::Memory;
+use super::tree_columns::Columns;
 
 #[path = "tree_draw.rs"]
 mod draw;
@@ -31,19 +32,28 @@ pub struct TreeRow {
     pub depth: u8,
     /// `None` for a row that holds nothing, else whether it is open.
     pub open: Option<bool>,
+    /// The words for the columns after the first. Empty without columns.
+    pub cells: Vec<String>,
 }
 
 /// What the tree asks the app to do.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq)]
 pub enum TreeAsk {
     Pick(usize),
     /// Open the row if it is closed, or close it if it is open.
     Toggle(usize),
+    /// Sort by this column, smallest first if true.
+    Sort(usize, bool),
+    /// Make this column this wide.
+    Resize(usize, f32),
 }
 
 pub struct State {
     pub memory: Memory,
     pub ids: Vec<Id>,
+    pub heading_ids: Vec<Id>,
+    /// The column whose edge is being dragged.
+    pub resizing: Option<usize>,
 }
 
 pub struct TreeList<Message> {
@@ -51,6 +61,7 @@ pub struct TreeList<Message> {
     name: String,
     rows: Vec<TreeRow>,
     picked: usize,
+    columns: Columns,
     on_ask: fn(TreeAsk) -> Message,
 }
 
@@ -67,22 +78,36 @@ impl<Message> TreeList<Message> {
             name: name.to_string(),
             rows,
             picked,
+            columns: Columns::default(),
             on_ask,
         }
     }
 
+    /// Gives the tree columns with headings. The first holds the names.
+    pub fn columns(mut self, columns: Columns) -> Self {
+        self.columns = columns;
+        self
+    }
+
     /// Where row number `index` is, inside a tree at `area`.
-    fn row_area(area: Rectangle, index: usize) -> Rectangle {
+    fn row_area(&self, area: Rectangle, index: usize) -> Rectangle {
+        let top = area.y + self.columns.height() + 1.0;
         Rectangle {
             x: area.x + 1.0,
-            y: area.y + 1.0 + index as f32 * metrics::LIST_ROW,
+            y: top + index as f32 * metrics::LIST_ROW,
             width: area.width - 2.0,
             height: metrics::LIST_ROW,
         }
     }
 
     fn whole(&self) -> Size {
-        Size::new(WIDTH, self.rows.len() as f32 * metrics::LIST_ROW + 2.0)
+        let width = if self.columns.list.is_empty() {
+            WIDTH
+        } else {
+            self.columns.width()
+        };
+        let rows = self.rows.len() as f32 * metrics::LIST_ROW + 2.0;
+        Size::new(width, self.columns.height() + rows)
     }
 }
 
@@ -95,12 +120,16 @@ impl<Message> Widget<Message, Theme, Renderer> for TreeList<Message> {
         tree::State::new(State {
             memory: Memory::new(),
             ids: self.rows.iter().map(|_| Id::unique()).collect(),
+            heading_ids: self.columns.list.iter().map(|_| Id::unique()).collect(),
+            resizing: None,
         })
     }
 
     fn diff(&mut self, tree: &mut Tree) {
         let state = tree.state.downcast_mut::<State>();
         state.ids.resize_with(self.rows.len(), Id::unique);
+        let headings = self.columns.list.len();
+        state.heading_ids.resize_with(headings, Id::unique);
     }
 
     fn size(&self) -> Size<Length> {

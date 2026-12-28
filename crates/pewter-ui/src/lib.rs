@@ -23,6 +23,7 @@ pub use hard::pressable::{Check, Pressable, Preview};
 pub use hard::range::Range;
 pub use hard::range_math::Limits;
 pub use hard::text_field::TextField;
+pub use hard::tree_columns::{Column, Columns};
 pub use hard::tree_list::{TreeAsk, TreeRow};
 pub use iced::widget::text_editor::{Action as TextEdit, Content as TextContent};
 pub use iced::{Element, Length};

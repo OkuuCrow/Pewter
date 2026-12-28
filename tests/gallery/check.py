@@ -410,18 +410,52 @@ def check_tree():
         return [node.get_name() for node in walk(find("Folders", "tree"))
                 if node.get_role_name() == "tree item"]
 
-    click(find("Recipe", "tree item"))
+    click(find("Recipe, 3 KB", "tree item"))
     check("mouse: a click picks a branch",
           settles(lambda: find("Branch: Recipe", "label") is not None))
     key("Down")
     check("keyboard: Down picks the next branch",
           settles(lambda: find("Branch: Pictures", "label") is not None))
     key("Right")
-    check("keyboard: Right opens a folder", settles(lambda: "Cat" in rows()))
+    check("keyboard: Right opens a folder", settles(lambda: "Cat, 240 KB" in rows()))
     key("Left")
-    check("keyboard: Left closes it", settles(lambda: "Cat" not in rows()))
-    click(find("Documents", "tree item"), across=0.02)
-    check("mouse: the triangle closes a folder", settles(lambda: "Letter" not in rows()))
+    check("keyboard: Left closes it", settles(lambda: "Cat, 240 KB" not in rows()))
+    click(find("Documents, ", "tree item"), across=0.02)
+    check("mouse: the triangle closes a folder", settles(lambda: "Letter, 12 KB" not in rows()))
+
+
+def check_columns():
+    def files():
+        return [node.get_name().split(",")[0]
+                for node in walk(find("Folders", "tree"))
+                if node.get_role_name() == "tree item"]
+
+    click(find("Documents, ", "tree item"), across=0.02)
+    check("columns: the folder opens again", settles(lambda: "Recipe" in files()))
+    size = find("Size", "column header")
+    click(size)
+    check("mouse: a heading sorts by its column",
+          settles(lambda: files().index("Recipe") < files().index("Letter")))
+    click(size)
+    check("mouse: again turns the order around",
+          settles(lambda: files().index("Letter") < files().index("Recipe")))
+    subprocess.run(["wtype", "-s", "300", "-M", "ctrl", "-k", "1", "-m", "ctrl"], check=True)
+    check("keyboard: Ctrl+1 sorts by name",
+          settles(lambda: files()[0] == "Documents" and files()[1] == "Letter"))
+
+    heading = find("Name", "column header")
+    area = box(heading)
+    middle = area.y + area.height / 2
+    send_mouse(move_to(area.x + area.width - 1, middle), "down")
+    time.sleep(1.5)
+    send_mouse(move_to(area.x + 110, middle), "up")
+    check("mouse: a column's edge can be dragged",
+          settles(lambda: abs(box(find("Name", "column header")).width - 110) <= 3))
+    narrowed = box(find("Name", "column header")).width
+    subprocess.run(["wtype", "-s", "300", "-M", "ctrl", "-M", "shift", "-k", "Right",
+                    "-m", "shift", "-m", "ctrl"], check=True)
+    check("keyboard: Ctrl+Shift+Right widens the sorted column",
+          settles(lambda: box(find("Name", "column header")).width == narrowed + 10))
 
 
 def check_split():
@@ -499,7 +533,7 @@ for test in (check_label, check_disabled, check_checkbox, check_slider, check_st
              check_tab_arrows,
              check_tab_key, check_group, check_text_fields, check_list,
              show_second_page, check_scroll, check_menus, check_hover, check_frames, check_icon_button,
-             check_pickers, check_tree, check_split,
+             check_pickers, check_tree, check_columns, check_split,
              check_text_area, check_rubber_band):
     try:
         test()

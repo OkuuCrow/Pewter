@@ -30,4 +30,5 @@ pub mod tab_page;
 pub mod text_area;
 pub mod text_field;
 pub mod tooltip;
+pub mod tree_columns;
 pub mod tree_list;

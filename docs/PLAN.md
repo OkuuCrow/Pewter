@@ -43,7 +43,7 @@ does not try every control all three ways.
 - [x] Split view (side by side only)
 - [x] List (arrows, Home and End; does not scroll yet)
 - [x] Icon grid
-- [ ] Tree list (opens, closes and picks; no resizable or sortable columns yet)
+- [x] Tree list with resizable, sortable columns
 - [x] Date picker, color picker
 - [x] Alert, sheet, toolbar, status line (drawn and named for screen readers; an
       alert does not yet block its window or answer Enter and Escape)

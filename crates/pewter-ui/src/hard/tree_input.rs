@@ -18,7 +18,7 @@ impl<Message> TreeList<Message> {
     }
 
     fn click(&self, point: Point, area: Rectangle, shell: &mut Shell<'_, Message>) {
-        let hit = (0..self.rows.len()).find(|index| Self::row_area(area, *index).contains(point));
+        let hit = (0..self.rows.len()).find(|index| self.row_area(area, *index).contains(point));
         let Some((index, row)) = hit.and_then(|index| Some((index, self.rows.get(index)?))) else {
             return;
         };
@@ -30,6 +30,42 @@ impl<Message> TreeList<Message> {
             TreeAsk::Pick(index)
         };
         self.ask(what, shell);
+    }
+
+    /// A press on a heading, or on the edge between two.
+    fn heading_press(
+        &self,
+        state: &mut State,
+        point: Point,
+        area: Rectangle,
+        shell: &mut Shell<'_, Message>,
+    ) {
+        state.resizing = self.columns.edge_at(area, point);
+        if state.resizing.is_some() {
+            shell.capture_event();
+            return;
+        }
+        let headings = 0..self.columns.list.len();
+        if let Some(index) = headings
+            .into_iter()
+            .find(|index| self.columns.heading(area, *index).contains(point))
+        {
+            self.ask(self.columns.sort_by(index), shell);
+        }
+    }
+
+    fn drag_edge(
+        &self,
+        state: &State,
+        point: Point,
+        area: Rectangle,
+        shell: &mut Shell<'_, Message>,
+    ) {
+        let Some(index) = state.resizing else {
+            return;
+        };
+        let left = self.columns.heading(area, index).x;
+        self.ask(self.columns.resize(index, point.x - left), shell);
     }
 
     /// What a key asks for, given the picked row.
@@ -62,17 +98,36 @@ impl<Message> TreeList<Message> {
         match event {
             Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left)) => {
                 state.memory.focused = cursor.is_over(area);
-                if let Some(point) = cursor.position() {
+                if let Some(point) = cursor.position().filter(|point| area.contains(*point)) {
+                    self.heading_press(state, point, area, shell);
                     self.click(point, area, shell);
                 }
                 shell.request_redraw();
             }
-            Event::Keyboard(keyboard::Event::KeyPressed { key, .. }) if state.memory.focused => {
-                if let Some(what) = self.wanted(key) {
+            Event::Mouse(mouse::Event::CursorMoved { .. }) => {
+                if let Some(point) = cursor.position() {
+                    self.drag_edge(state, point, area, shell);
+                }
+            }
+            Event::Mouse(mouse::Event::ButtonReleased(mouse::Button::Left)) => {
+                state.resizing = None;
+            }
+            Event::Keyboard(keyboard::Event::KeyPressed { key, modifiers, .. })
+                if state.memory.focused =>
+            {
+                let ask = self.columns.key_press(key, *modifiers);
+                // Ctrl is for the columns; without it the keys move about.
+                let ask =
+                    ask.or_else(|| (!modifiers.control()).then(|| self.wanted(key)).flatten());
+                if let Some(what) = ask {
                     self.ask(what, shell);
                 }
             }
             Event::A11y(target, request) => {
+                let heading = state.heading_ids.iter().position(|id| id == target);
+                if let (Action::Click, Some(index)) = (request.action, heading) {
+                    self.ask(self.columns.sort_by(index), shell);
+                }
                 let row = state.ids.iter().position(|id| id == target);
                 match (request.action, row) {
                     (Action::Focus, _) => {
