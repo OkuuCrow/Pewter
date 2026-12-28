@@ -12,8 +12,7 @@ owner has tried it.
 - [x] Toolkit test: layer-shell bar, popup, input method, drag and drop, screen
       reader (headless Sway only)
 - [x] Look files and the loader, with tests
-- [ ] CI: written, and its steps pass in a clean Fedora 45 container, but it has
-      not run on GitHub yet
+- [x] CI on GitHub: format, lint, tests, dependency checks
 - [ ] Gallery showing every control in all four looks
 
 ### Controls
@@ -38,7 +37,9 @@ does not try every control all three ways.
       cannot yet let one edit them)
 - [ ] Multi-line text
 - [ ] Pop-up menu, menu, context menu, tooltip
-- [ ] Scroll bar, split view
+- [x] Scroll bar and scroll view (arrows at each end; tabbing to a control that
+      is scrolled out of sight does not bring it into view)
+- [ ] Split view
 - [x] List (arrows, Home and End; does not scroll yet)
 - [ ] Tree list, icon grid
 - [ ] Date picker, color picker

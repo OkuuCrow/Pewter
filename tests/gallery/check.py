@@ -248,6 +248,32 @@ def check_group():
     check("reader: a group box contains its controls", "Volume" in names)
 
 
+def check_scroll():
+    bar = find("Lines", "scroll bar")
+    area = box(bar)
+    arrow = 8 / area.height
+    click(bar, down=1 - arrow)
+    check("mouse: the bottom arrow scrolls one line", settles(lambda: value(bar) == 21))
+    click(bar, down=arrow)
+    check("mouse: the top arrow scrolls back", settles(lambda: value(bar) == 0))
+    key("End")
+    check("keyboard: End scrolls to the bottom", settles(lambda: value(bar) > 100))
+    bottom = value(bar)
+    key("Page_Up")
+    check("keyboard: Page Up moves up", settles(lambda: value(bar) < bottom))
+    bar.get_value_iface().set_current_value(0)
+    check("reader: the scroll position can be set", settles(lambda: value(bar) == 0))
+
+    send_mouse(move_to(area.x + area.width / 2, area.y + 20), "down",
+               move_to(area.x + area.width / 2, area.y + area.height), "up")
+    check("mouse: dragging the thumb reaches the bottom",
+          settles(lambda: value(bar) == bottom))
+
+
+def show_second_page():
+    click(find("Second page", "toggle button"))
+
+
 # Wait for the window to appear, then give the virtual mouse one harmless move:
 # the first thing a new pointer does can be lost.
 if not settles(lambda: find("Click me", "check box"), seconds=90):
@@ -257,7 +283,8 @@ pause()
 send_mouse(move_to(600, 750))
 
 for test in (check_label, check_disabled, check_checkbox, check_slider, check_stepper, check_tabs_and_triangle,
-             check_tab_key, check_group, check_text_fields, check_list):
+             check_tab_key, check_group, check_text_fields, check_list,
+             show_second_page, check_scroll):
     try:
         test()
     except Exception as error:

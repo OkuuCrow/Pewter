@@ -14,6 +14,7 @@ use crate::hard::pressable::{Check, Kind, Pressable};
 use crate::hard::progress::ProgressBar;
 use crate::hard::range::{Range, Style};
 use crate::hard::range_math::Limits;
+use crate::hard::scroll::ScrollView;
 use crate::hard::tab_page::TabPage;
 use crate::hard::text_field::{Purpose, TextField};
 
@@ -131,6 +132,16 @@ pub fn spinner(look: &Look, name: &str) -> Busy {
 /// How strong something is right now, from 0.0 to 1.0.
 pub fn level_meter<'a, Message: 'a>(look: &Look, name: &str, level: f32) -> Element<'a, Message> {
     Element::new(ProgressBar::new(look, name, level).meter())
+}
+
+/// A window `height` tall onto taller content, with a scroll bar.
+pub fn scroll_view<'a, Message: 'a>(
+    look: &Look,
+    name: &str,
+    height: f32,
+    content: Element<'a, Message>,
+) -> Element<'a, Message> {
+    ScrollView::new(look, name, height, content).into()
 }
 
 /// Plain text in the look's heading font.

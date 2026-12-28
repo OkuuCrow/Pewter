@@ -11,6 +11,7 @@
 - Checked on Debian, Arch, openSUSE, Fedora, Void and Alpine.
 - Picture tests that catch a change in how any control looks.
 - Striped "working" bar, spinner and level meter.
+- Scroll bar and scroll view, on a new second page of the gallery.
 - Holding a stepper arrow keeps counting.
 - Screen readers can read plain text.
 - A list with one row picked.

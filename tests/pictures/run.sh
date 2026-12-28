@@ -1,6 +1,6 @@
 #!/bin/bash
-# Picture tests: draws the gallery at four scales and compares each picture with
-# the saved one, so a change in how a control looks cannot slip by unnoticed.
+# Picture tests: draws the gallery (first page at four scales, second page at
+# one) and compares each picture with the saved one, so a change in how a control looks cannot slip by unnoticed.
 #
 #   tests/pictures/run.sh            compare
 #   tests/pictures/run.sh --update   save new pictures after a deliberate change
@@ -19,6 +19,7 @@ if [ "${1:-}" = "--shoot" ]; then
     scale=$2
     picture=$3
     percent=$4
+    page=${5:-1}
     printf 'output HEADLESS-1 resolution %dx%d scale %s\ndefault_border none\n' \
         $((WIDTH * percent / 100)) $((HEIGHT * percent / 100)) "$scale" > "$WORK/sway.conf"
     sway -c "$WORK/sway.conf" > "$WORK/sway.log" 2>&1 &
@@ -28,7 +29,7 @@ if [ "${1:-}" = "--shoot" ]; then
     done
     export WAYLAND_DISPLAY=$(cd "$XDG_RUNTIME_DIR" && ls wayland-* | grep -v lock | head -1)
     export SWAYSOCK=$(ls "$XDG_RUNTIME_DIR"/sway-ipc.*.sock)
-    "$root/target/release/pewter-gallery" > "$WORK/gallery.log" 2>&1 &
+    "$root/target/release/pewter-gallery" "$page" > "$WORK/gallery.log" 2>&1 &
     gallery=$!
     # Keep taking pictures until two in a row are the same: drawing is done.
     sleep 2
@@ -47,29 +48,38 @@ update=${1:-}
 cargo build -q --release --manifest-path "$root/Cargo.toml" -p pewter-gallery || exit 1
 results=$(mktemp -d)
 failed=0
-for percent in 100 125 150 200; do
+# Takes one picture and compares it with the saved one, or saves it.
+check() {
+    name=$1
+    percent=$2
+    page=$3
     scale=$(printf '%d.%02d' $((percent / 100)) $((percent % 100)))
     work=$(mktemp -d)
     mkdir -m700 "$work/run"
-    new="$results/gallery-$percent.png"
+    new="$results/$name.png"
     env -u WAYLAND_DISPLAY -u DISPLAY -u SWAYSOCK XDG_RUNTIME_DIR="$work/run" \
         XDG_CONFIG_HOME="$work" WORK="$work" WLR_BACKENDS=headless \
         WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman \
-        timeout 120 dbus-run-session -- "$here/run.sh" --shoot "$scale" "$new" "$percent" \
+        timeout 120 dbus-run-session -- "$here/run.sh" --shoot "$scale" "$new" "$percent" "$page" \
         > "$work/shoot.log" 2>&1
-    expected="$here/expected/gallery-$percent.png"
+    expected="$here/expected/$name.png"
     if [ "$update" = "--update" ]; then
-        cp "$new" "$expected" && echo "SAVED $percent%"
-        continue
+        cp "$new" "$expected" && echo "SAVED $name"
+        return
     fi
     # AE counts the pixels that differ.
-    different=$(magick compare -metric AE "$expected" "$new" "$results/diff-$percent.png" 2>&1)
+    different=$(magick compare -metric AE "$expected" "$new" "$results/diff-$name.png" 2>&1)
     if [ "${different%% *}" = "0" ]; then
-        echo "PASS  $percent%"
+        echo "PASS  $name"
     else
-        echo "FAIL  $percent%: $different pixels differ"
+        echo "FAIL  $name: $different pixels differ"
         failed=1
     fi
+}
+
+for percent in 100 125 150 200; do
+    check "gallery-$percent" "$percent" 1
 done
+check second-100 100 2
 echo "New pictures and differences are in $results"
 exit "$failed"
