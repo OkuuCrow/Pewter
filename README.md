@@ -122,24 +122,49 @@ The icons and wallpapers are already drawn.
 
 ## Try it
 
-You need stable Rust and a few system packages. On Fedora:
+You need Rust 1.92 or newer and a few system packages.
 
-    sudo dnf install cargo rustc gcc pkgconf-pkg-config wayland-devel \
-        libxkbcommon-devel
+| Distribution | Install what you need |
+|---|---|
+| Fedora | `sudo dnf install gcc cargo rustc pkgconf-pkg-config wayland-devel libxkbcommon-devel` |
+| Debian 13 | `sudo apt install gcc libc6-dev pkg-config libwayland-dev libxkbcommon-dev`, then Rust from backports (below) |
+| Arch | `sudo pacman -S gcc pkgconf wayland libxkbcommon rust` |
+| openSUSE Tumbleweed | `sudo zypper install gcc pkg-config wayland-devel libxkbcommon-devel cargo rust` |
+| Void | `sudo xbps-install gcc pkg-config wayland-devel libxkbcommon-devel cargo rust` |
+| Alpine | `sudo apk add build-base pkgconf wayland-dev libxkbcommon-dev cargo rust` |
+
+Debian 13's own Rust is too old. Add the backports source once, then install
+from it:
+
+    echo 'deb http://deb.debian.org/debian trixie-backports main' | sudo tee /etc/apt/sources.list.d/backports.list
+    sudo apt update
+    sudo apt install -t trixie-backports rustc cargo
 
 Then, inside a Wayland session:
 
     cargo run --release -p pewter-gallery
 
-It opens as an ordinary window and changes nothing on your system. If you would
-rather not install development packages, do both inside a toolbox
-(`toolbox create`, then `toolbox enter`). So far it has been run on Fedora, in a
-compositor with no screen.
+It opens as an ordinary window and changes nothing on your system.
+
+### Where it has been checked
+
+On all six distributions above, in clean containers, Pewter builds, passes its
+tests, and its gallery passes the mouse, keyboard and screen reader test in a
+compositor with no screen. Void does not use systemd, and Alpine uses the musl C
+library. None of this is a test on real hardware or a real desktop session.
+
+To repeat one (needs podman):
+
+    tests/distros/run.sh debian
+
+Other distributions should work if they have the same libraries, but have not
+been tried.
 
 ## Testing
 
     cargo test                  # logic: looks, colors, slider arithmetic
     tests/gallery/run.sh        # uses the gallery by mouse, keyboard and screen reader
+    tests/distros/run.sh NAME   # all of the above, on another distribution
     spikes/toolkit/run.sh       # layer-shell bar, popup, input method, drag and drop
 
 The two scripts start their own compositor with no screen, so your desktop is
