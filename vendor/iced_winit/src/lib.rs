@@ -194,6 +194,10 @@ where
             window::Id,
             (u64, iced_accessibility::accesskit_winit::Adapter),
         >,
+        /// Pewter patch: the window behind each adapter, to pass events on.
+        #[cfg(feature = "a11y")]
+        adapter_windows:
+            Vec<(window::Id, Arc<dyn winit::window::Window + 'static>)>,
 
         #[cfg(target_arch = "wasm32")]
         is_booted: std::rc::Rc<std::cell::RefCell<bool>>,
@@ -219,6 +223,8 @@ where
 
         #[cfg(feature = "a11y")]
         adapters: Default::default(),
+        #[cfg(feature = "a11y")]
+        adapter_windows: Vec::new(),
 
         #[cfg(target_arch = "wasm32")]
         canvas: None,
@@ -254,6 +260,16 @@ where
             window_id: winit::window::WindowId,
             event: winit::event::WindowEvent,
         ) {
+            // Pewter patch: the adapter needs window events, above all focus,
+            // or screen readers never learn which window and control is active.
+            #[cfg(feature = "a11y")]
+            for (id, window) in &self.adapter_windows {
+                if window.id() == window_id
+                    && let Some((_, adapter)) = self.adapters.get_mut(id)
+                {
+                    adapter.process_event(window.as_ref(), &event);
+                }
+            }
             #[cfg(target_os = "windows")]
             let is_move_or_resize = matches!(
                 event,
@@ -562,11 +578,11 @@ where
                                 );
                             }
                             #[cfg(feature = "a11y")]
-                            Control::AccessibilityTree(id, widgets) => {
+                            Control::AccessibilityTree(id, widgets, focused) => {
                                 if let Some((node_id, adapter)) =
                                     self.adapters.get_mut(&id)
                                 {
-                                    send_tree(adapter, *node_id, widgets);
+                                    send_tree(adapter, *node_id, widgets, focused);
                                 }
                             }
                             #[cfg(feature = "a11y")]
@@ -633,6 +649,8 @@ where
                             #[cfg(feature = "a11y")]
                             Control::Cleanup(id) => {
                                 _ = self.adapters.remove(&id);
+                                self.adapter_windows
+                                    .retain(|(other, _)| *other != id);
                             }
                         },
                         _ => {
@@ -678,19 +696,18 @@ where
                 proxy: self.control_sender.clone(),
             };
 
-            _ = self.adapters.insert(
-                id,
-                (
-                    node_id,
-                    Adapter::with_direct_handlers(
-                        event_loop,
-                        window.as_ref(),
-                        activation_handler,
-                        action_handler,
-                        deactivation_handler,
-                    ),
-                ),
+            let mut adapter = Adapter::with_direct_handlers(
+                event_loop,
+                window.as_ref(),
+                activation_handler,
+                action_handler,
+                deactivation_handler,
             );
+            // Pewter patch: the window may have been focused before now.
+            let focus = winit::event::WindowEvent::Focused(window.has_focus());
+            adapter.process_event(window.as_ref(), &focus);
+            _ = self.adapters.insert(id, (node_id, adapter));
+            self.adapter_windows.push((id, window));
         }
     }
 
@@ -758,7 +775,11 @@ enum Control {
     InitAdapter(window::Id, Arc<dyn winit::window::Window>),
     /// Pewter patch: the widgets of one window, for screen readers.
     #[cfg(feature = "a11y")]
-    AccessibilityTree(window::Id, iced_accessibility::A11yTree),
+    AccessibilityTree(
+        window::Id,
+        iced_accessibility::A11yTree,
+        Option<crate::core::widget::Id>,
+    ),
     PlatformSpecific(crate::platform_specific::Event),
     AboutToWait,
     Winit(winit::window::WindowId, winit::event::WindowEvent),
@@ -1247,8 +1268,17 @@ async fn run_instance<P>(
                 #[cfg(feature = "a11y")]
                 if a11y_enabled {
                     let widgets = interface.a11y_nodes(cursor);
+                    let mut find = operation::focusable::find_focused();
+                    interface.operate(
+                        &window.renderer,
+                        &mut operation::black_box(&mut find),
+                    );
+                    let focused = match operation::Operation::finish(&find) {
+                        operation::Outcome::Some(widget) => Some(widget),
+                        _ => None,
+                    };
                     let _ = control_sender.start_send(
-                        Control::AccessibilityTree(id, widgets),
+                        Control::AccessibilityTree(id, widgets, focused),
                     );
                 }
 
@@ -2764,16 +2794,26 @@ fn send_tree(
     adapter: &mut iced_accessibility::accesskit_winit::Adapter,
     node_id: u64,
     widgets: iced_accessibility::A11yTree,
+    focused: Option<crate::core::widget::Id>,
 ) {
     use iced_accessibility::accesskit::{Node, NodeId, Role, Tree, TreeId, TreeUpdate};
     use iced_accessibility::{A11yNode, A11yTree};
 
     let window = A11yNode::new(Node::new(Role::Window), node_id);
     let tree = A11yTree::node_with_child_tree(window, widgets);
-    adapter.update_if_active(|| TreeUpdate {
-        tree_id: TreeId::ROOT,
-        nodes: tree.into(),
-        tree: Some(Tree::new(NodeId(node_id.into()))),
-        focus: NodeId(node_id.into()),
+    adapter.update_if_active(|| {
+        let nodes: Vec<(NodeId, Node)> = tree.into();
+        // AccessKit stops the program if the focused node is not in the list,
+        // so fall back to the window.
+        let focus = focused
+            .map(|widget| NodeId::from(iced_accessibility::A11yId::from(widget)))
+            .filter(|wanted| nodes.iter().any(|(id, _)| id == wanted))
+            .unwrap_or(NodeId(node_id.into()));
+        TreeUpdate {
+            tree_id: TreeId::ROOT,
+            nodes,
+            tree: Some(Tree::new(NodeId(node_id.into()))),
+            focus,
+        }
     });
 }
