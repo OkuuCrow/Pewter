@@ -127,7 +127,11 @@ pub fn words(renderer: &mut Renderer, look: &Look, words: &str, at: Point, ink: 
         wrapping: text::Wrapping::None,
         ellipsize: text::Ellipsize::default(),
     };
-    renderer.fill_text(line, at, ink, Rectangle::INFINITE);
+    let clip = Rectangle::new(
+        Point::new(at.x, at.y - metrics::MENU_ITEM_HEIGHT / 2.0),
+        Size::new(WIDTH * 2.0, metrics::MENU_ITEM_HEIGHT),
+    );
+    renderer.fill_text(line, at, ink, clip);
 }
 
 impl<Message> overlay::Overlay<Message, Theme, Renderer> for MenuList<'_, Message> {

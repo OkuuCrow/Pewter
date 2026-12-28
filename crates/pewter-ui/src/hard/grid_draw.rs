@@ -46,12 +46,17 @@ impl<Message> Grid<Message> {
             wrapping: text::Wrapping::None,
             ellipsize: text::Ellipsize::default(),
         };
-        renderer.fill_text(line, at, ink, Rectangle::INFINITE);
+        let width = self.cell_size().width;
+        let clip = Rectangle::new(
+            Point::new(at.x - width / 2.0, at.y - metrics::MENU_ITEM_HEIGHT / 2.0),
+            Size::new(width, metrics::MENU_ITEM_HEIGHT),
+        );
+        renderer.fill_text(line, at, ink, clip);
     }
 
     fn square(&self, renderer: &mut Renderer, index: usize, cell: &Cell, area: Rectangle) {
         let colors = self.look.colors;
-        let picked = self.picked == Some(index);
+        let picked = self.is_picked(index);
         let ink = paint::color(if picked {
             colors.accent_text
         } else {
