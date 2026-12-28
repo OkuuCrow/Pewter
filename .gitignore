@@ -1,4 +1,4 @@
-/target
+target/
 # The owner's design folder stays off the repo. Shipping assets are copied into data/.
 /design
 /Pewter-icons

@@ -3,6 +3,8 @@
 [workspace]
 resolver = "3"
 members = ["crates/pewter-theme"]
+# These have their own workspaces or are copied upstream code.
+exclude = ["spikes", "vendor"]
 
 [workspace.package]
 version = "0.0.1"
