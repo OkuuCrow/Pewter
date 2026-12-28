@@ -9,6 +9,7 @@
   gallery that shows them in all four looks.
 - Slider, stepper, tabs, disclosure triangle and group box.
 - Checked on Debian, Arch, openSUSE, Fedora, Void and Alpine.
+- Picture tests that catch a change in how any control looks.
 - A list with one row picked.
 - Text, password and search fields that screen readers can read.
 - Screen readers are now told which control has keyboard focus.

@@ -53,6 +53,10 @@ the contents as a child "run" of characters, and the caret as a position in it.
 screen reader inside a Sway that has no screen, so your desktop is left alone.
 Run it in a toolbox that has the packages listed at the top of the script.
 
+`tests/pictures/run.sh` draws the gallery at four scales and compares each
+picture with a saved one. After a deliberate change, run it with `--update` and
+look at the new pictures before committing them.
+
 ## What a new control must do
 
 1. Work with the mouse.

@@ -164,6 +164,7 @@ been tried.
 
     cargo test                  # logic: looks, colors, slider arithmetic
     tests/gallery/run.sh        # uses the gallery by mouse, keyboard and screen reader
+    tests/pictures/run.sh       # checks that controls still look the same
     tests/distros/run.sh NAME   # all of the above, on another distribution
     spikes/toolkit/run.sh       # layer-shell bar, popup, input method, drag and drop
 

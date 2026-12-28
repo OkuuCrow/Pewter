@@ -44,8 +44,9 @@ does not try every control all three ways.
 - [ ] Alert, sheet, toolbar, status line
 - [ ] Spinner, level meter, drag ghost, rubber band selection
 - [ ] Right-to-left layout for every control
-- [ ] Pictures of every control in every look at 100, 125, 150 and 200%,
-      compared by a test
+- [x] Pictures of the gallery at 100, 125, 150 and 200%, compared by
+      `tests/pictures/run.sh` (made and checked on Fedora; not run in CI, and not
+      tried on the other distributions)
 - [ ] Automated mouse, keyboard and screen reader tests for every control
       (started: `tests/gallery/run.sh`, not yet run in CI)
 
@@ -58,6 +59,9 @@ does not try every control all three ways.
 - [ ] When an app lags, a mouse press can be given the mouse's **newer**
       position, so a quick press-and-drag can be missed. The toolkit hands every
       queued event the latest cursor position.
+
+- [ ] Slate's pixel font should scale only by whole numbers (the design says
+      so), but at 125 and 150% it is stretched like any other font.
 
 ### To finish
 
