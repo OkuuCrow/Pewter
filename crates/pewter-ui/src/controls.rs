@@ -1,13 +1,13 @@
 // The functions apps call to make controls. Each one is short: the drawing and
 // input handling live in hard/pressable.rs and hard/progress.rs.
 
-use iced::widget::{Column, Row, container, text};
+use iced::widget::{Column, Row, container};
 use iced::{Element, Length};
 use pewter_theme::Look;
 
-use crate::fonts;
 use crate::hard::busy::{Busy, Shape};
 use crate::hard::group_box::GroupBox;
+use crate::hard::label::Label;
 use crate::hard::list::List;
 use crate::hard::paint;
 use crate::hard::pressable::{Check, Kind, Pressable};
@@ -135,12 +135,7 @@ pub fn level_meter<'a, Message: 'a>(look: &Look, name: &str, level: f32) -> Elem
 
 /// Plain text in the look's heading font.
 pub fn label<'a, Message: 'a>(look: &Look, words: &str) -> Element<'a, Message> {
-    let style = fonts::heading(look);
-    text(words.to_string())
-        .font(style.font)
-        .size(style.size)
-        .color(paint::color(look.colors.ink))
-        .into()
+    Label::new(look, words).into()
 }
 
 /// A raised gray area that holds other controls.

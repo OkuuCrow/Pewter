@@ -4,6 +4,7 @@
 pub mod app;
 pub mod busy;
 pub mod group_box;
+pub mod label;
 pub mod list;
 pub mod memory;
 pub mod paint;

@@ -30,7 +30,7 @@ does not try every control all three ways.
 - [x] Group box
 - [x] Tabs joined to their page
 - [ ] Arrow keys moving between tabs (Tab and Space or Enter work)
-- [ ] Label and panel: shown, but no screen reader text yet
+- [x] Label (screen readers can read it) and panel
 - [ ] Icon button
 - [x] Progress bar "working" stripes
 - [x] Spinner, level meter

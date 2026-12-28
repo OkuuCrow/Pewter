@@ -102,6 +102,12 @@ def check_disabled():
           not has(button, Atspi.StateType.ENABLED))
 
 
+def check_label():
+    words = [node.get_name() for node in walk(Atspi.get_desktop(0))
+             if node.get_role_name() == "label"]
+    check("reader: plain text can be read", "Pressed 0 times" in words)
+
+
 def check_checkbox():
     mark = find("Click me", "check box")
 
@@ -241,7 +247,7 @@ if not settles(lambda: find("Click me", "check box"), seconds=90):
 pause()
 send_mouse(move_to(600, 750))
 
-for test in (check_disabled, check_checkbox, check_slider, check_stepper, check_tabs_and_triangle,
+for test in (check_label, check_disabled, check_checkbox, check_slider, check_stepper, check_tabs_and_triangle,
              check_tab_key, check_group, check_text_fields, check_list):
     try:
         test()
