@@ -14,7 +14,7 @@ gi.require_version("Atspi", "2.0")
 from gi.repository import Atspi
 
 # Must match the output size in run.sh.
-SCREEN = (1200, 760)
+SCREEN = (1200, 860)
 # The virtual mouse measures positions against a screen of this size.
 MOUSE_SCREEN = (800, 600)
 
@@ -172,6 +172,27 @@ def check_tabs_and_triangle():
           settles(lambda: has(find("More details", "toggle button"), Atspi.StateType.PRESSED)))
 
 
+def contents(node):
+    node.clear_cache_single()
+    text = node.get_text_iface()
+    return Atspi.Text.get_text(text, 0, -1)
+
+
+def check_text_fields():
+    name = find("Name", "entry")
+    click(name)
+    check("mouse: clicking a text field focuses it",
+          settles(lambda: has(name, Atspi.StateType.FOCUSED)))
+    subprocess.run(["wtype", "-s", "300", "héllo"], check=True)
+    check("keyboard: typing fills the field", settles(lambda: contents(name) == "héllo"))
+    check("reader: the caret is reported at the end",
+          settles(lambda: Atspi.Text.get_caret_offset(name.get_text_iface()) == 5))
+    key("BackSpace")
+    check("keyboard: Backspace deletes a character", settles(lambda: contents(name) == "héll"))
+    secret = find("Password", "password text")
+    check("reader: a password is only ever dots", settles(lambda: contents(secret) == "••••"))
+
+
 def focused_names():
     names = []
     for node in walk(Atspi.get_desktop(0)):
@@ -201,7 +222,7 @@ pause()
 send_mouse(move_to(600, 750))
 
 for test in (check_checkbox, check_slider, check_stepper, check_tabs_and_triangle,
-             check_tab_key, check_group):
+             check_tab_key, check_group, check_text_fields):
     try:
         test()
     except Exception as error:

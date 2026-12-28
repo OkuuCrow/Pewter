@@ -12,6 +12,7 @@ use crate::hard::pressable::{Check, Kind, Pressable};
 use crate::hard::progress::ProgressBar;
 use crate::hard::range::{Range, Style};
 use crate::hard::range_math::Limits;
+use crate::hard::text_field::{Purpose, TextField};
 
 /// A push button. It is disabled until `.on_press(..)` is added.
 pub fn button<'a, Message: 'a>(look: &Look, name: &str) -> Pressable<'a, Message> {
@@ -68,6 +69,21 @@ pub fn group_box<'a, Message: 'a>(
     content: Element<'a, Message>,
 ) -> Element<'a, Message> {
     GroupBox::new(look, name, content).into()
+}
+
+/// A one line text field. It is disabled until `.on_input(..)` is added.
+pub fn text_field<Message: Clone>(look: &Look, name: &str, value: &str) -> TextField<Message> {
+    TextField::new(look, Purpose::Text, name, value)
+}
+
+/// A text field that hides what is typed.
+pub fn password_field<Message: Clone>(look: &Look, name: &str, value: &str) -> TextField<Message> {
+    TextField::new(look, Purpose::Password, name, value)
+}
+
+/// A text field for searching.
+pub fn search_field<Message: Clone>(look: &Look, name: &str, value: &str) -> TextField<Message> {
+    TextField::new(look, Purpose::Search, name, value).placeholder("Search")
 }
 
 /// A progress bar. `done` runs from 0.0 (nothing) to 1.0 (finished).

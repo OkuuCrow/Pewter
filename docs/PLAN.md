@@ -33,7 +33,9 @@ does not try every control all three ways.
 - [ ] Label and panel: shown, but no screen reader text yet
 - [ ] Icon button
 - [ ] Progress bar "working" stripes
-- [ ] Text, password, search and multi-line fields
+- [x] Text, password and search fields (a screen reader can read them; AccessKit
+      cannot yet let one edit them)
+- [ ] Multi-line text
 - [ ] Pop-up menu, menu, context menu, tooltip
 - [ ] Scroll bar, split view
 - [ ] List, tree list, icon grid

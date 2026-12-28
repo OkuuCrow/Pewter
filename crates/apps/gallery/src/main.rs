@@ -3,12 +3,12 @@
 
 use pewter_ui::{
     BuiltInLook, Check, Element, Limits, Look, Preview, button, checkbox, column, default_button,
-    disclosure, group_box, label, panel, progress_bar, radio, row, slider, stepper, tab,
-    tick_slider, toggle_button,
+    disclosure, group_box, label, panel, password_field, progress_bar, radio, row, search_field,
+    slider, stepper, tab, text_field, tick_slider, toggle_button,
 };
 
 const WINDOW_WIDTH: f32 = 1200.0;
-const WINDOW_HEIGHT: f32 = 760.0;
+const WINDOW_HEIGHT: f32 = 860.0;
 const PERCENT: Limits = Limits {
     min: 0.0,
     max: 100.0,
@@ -22,6 +22,7 @@ struct Gallery {
     volume: f32,
     page: usize,
     open: bool,
+    typed: String,
 }
 
 #[derive(Debug, Clone)]
@@ -31,6 +32,7 @@ enum Message {
     SetVolume(f32),
     ShowPage(usize),
     ToggleOpen,
+    Typed(String),
 }
 
 fn start() -> Gallery {
@@ -48,6 +50,7 @@ fn start() -> Gallery {
         volume: 60.0,
         page: 0,
         open: false,
+        typed: String::new(),
     }
 }
 
@@ -58,6 +61,7 @@ fn update(gallery: &mut Gallery, message: Message) {
         Message::SetVolume(volume) => gallery.volume = volume,
         Message::ShowPage(page) => gallery.page = page,
         Message::ToggleOpen => gallery.open = !gallery.open,
+        Message::Typed(words) => gallery.typed = words,
     }
 }
 
@@ -151,6 +155,19 @@ fn numbers<'a>(look: &Look, volume: f32) -> Element<'a, Message> {
     group_box(look, "Sound", column(items))
 }
 
+fn fields<'a>(look: &Look, typed: &str) -> Element<'a, Message> {
+    column(vec![
+        text_field(look, "Name", typed)
+            .placeholder("Your name")
+            .on_input(Message::Typed)
+            .into(),
+        password_field(look, "Password", typed)
+            .on_input(Message::Typed)
+            .into(),
+        search_field(look, "Find", "").into(),
+    ])
+}
+
 fn details<'a>(look: &Look, open: bool) -> Element<'a, Message> {
     let mut items = vec![
         disclosure(look, "More details", open)
@@ -170,6 +187,7 @@ fn one_look<'a>(gallery: &Gallery, look: &Look) -> Element<'a, Message> {
     items.push(progress_bar(look, "Copying", 0.7));
     items.push(tabs(look, gallery.page));
     items.push(numbers(look, gallery.volume));
+    items.push(fields(look, &gallery.typed));
     items.push(details(look, gallery.open));
     panel(look, column(items))
 }

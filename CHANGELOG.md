@@ -8,6 +8,7 @@
 - The first controls (buttons, toggles, checkboxes, radios, progress bar) and a
   gallery that shows them in all four looks.
 - Slider, stepper, tabs, disclosure triangle and group box.
+- Text, password and search fields that screen readers can read.
 - Screen readers are now told which control has keyboard focus.
 - A test that drives the gallery by mouse, keyboard and screen reader.
 - Faster development builds on screen: libraries are now optimized.

@@ -43,6 +43,10 @@ The arithmetic is in `range_math.rs`, apart from the widget, so it has tests.
 to hand layout, events, focus, pop-ups and the screen reader tree on to its
 contents. Forgetting one breaks just that one thing, which is easy to miss.
 
+`hard/text_field.rs` is also a wrapper, around the toolkit's own text field.
+Editing text well is hard, so we keep theirs and add what a screen reader needs:
+the contents as a child "run" of characters, and the caret as a position in it.
+
 ## Testing it
 
 `tests/gallery/run.sh` uses the gallery with a virtual mouse, keyboard and

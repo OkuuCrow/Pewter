@@ -7,12 +7,14 @@ mod fonts;
 mod hard;
 
 pub use controls::{
-    button, checkbox, column, default_button, disclosure, group_box, label, panel, progress_bar,
-    radio, row, slider, stepper, tab, tick_slider, toggle_button,
+    button, checkbox, column, default_button, disclosure, group_box, label, panel, password_field,
+    progress_bar, radio, row, search_field, slider, stepper, tab, text_field, tick_slider,
+    toggle_button,
 };
 pub use hard::app::run;
 pub use hard::pressable::{Check, Pressable, Preview};
 pub use hard::range::Range;
 pub use hard::range_math::Limits;
+pub use hard::text_field::TextField;
 pub use iced::{Element, Length};
 pub use pewter_theme::{BuiltInLook, Look, ThemeError};
