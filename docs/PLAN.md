@@ -52,6 +52,10 @@ does not try every control all three ways.
       Linux adapter (`atspi-common/src/node.rs`) reports "disabled" only for
       roles that can be read-only. The button still cannot be pressed.
 
+- [ ] When an app lags, a mouse press can be given the mouse's **newer**
+      position, so a quick press-and-drag can be missed. The toolkit hands every
+      queued event the latest cursor position.
+
 ### To finish
 
 - [ ] The owner has tried the gallery
