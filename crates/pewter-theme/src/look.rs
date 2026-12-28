@@ -49,7 +49,16 @@ pub struct Colors {
     pub link: Color,
 }
 
+/// How far disabled ink sits from the gray behind it toward the dim text color.
+const DISABLED_STRENGTH: f32 = 0.65;
+
 impl Look {
+    /// The color for the words and outlines of a disabled control. It is faded,
+    /// but must stay visible in every look.
+    pub fn disabled_ink(&self) -> Color {
+        self.colors.face.mix(self.colors.dim, DISABLED_STRENGTH)
+    }
+
     /// Reads a look from the text of a look file.
     pub fn from_toml(text: &str) -> Result<Look, ThemeError> {
         let look: Look =
@@ -119,6 +128,17 @@ mod tests {
         assert_eq!(look.colors.face, Color::from_hex("#343B42").unwrap());
         assert_eq!(look.colors.accent, Color::from_hex("#E0A13A").unwrap());
         assert_eq!(look.colors.accent_text, Color::from_hex("#1A1408").unwrap());
+    }
+
+    #[test]
+    fn disabled_controls_can_be_seen_but_look_faded() {
+        for built_in in BuiltInLook::ALL {
+            let look = built_in.load().unwrap();
+            let faded = look.disabled_ink().contrast_with(look.colors.face);
+            let normal = look.colors.ink.contrast_with(look.colors.face);
+            assert!(faded >= 2.0, "{}: {faded}", look.name);
+            assert!(faded < normal * 0.6, "{}: not faded enough", look.name);
+        }
     }
 
     #[test]
