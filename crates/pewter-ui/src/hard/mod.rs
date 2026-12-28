@@ -27,6 +27,7 @@ pub mod scroll_math;
 pub mod split;
 pub mod tab_keys;
 pub mod tab_page;
+pub mod text_area;
 pub mod text_field;
 pub mod tooltip;
 pub mod tree_list;

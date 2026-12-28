@@ -1,6 +1,7 @@
 // The functions apps call to make controls. Each one is short: the drawing and
 // input handling live in hard/pressable.rs and hard/progress.rs.
 
+use iced::widget::text_editor::{Action as TextEdit, Content as TextContent};
 use iced::widget::{Column, Row, container};
 use iced::{Element, Length};
 use pewter_theme::Look;
@@ -20,6 +21,7 @@ use crate::hard::range_math::Limits;
 use crate::hard::scroll::ScrollView;
 use crate::hard::split::Split;
 use crate::hard::tab_page::TabPage;
+use crate::hard::text_area::TextArea;
 use crate::hard::text_field::{Purpose, TextField};
 use crate::hard::tree_list::{TreeAsk, TreeList, TreeRow};
 
@@ -225,6 +227,18 @@ pub fn split_view<'a, Message: 'a>(
 ) -> Element<'a, Message> {
     let size = iced::Size::new(size.0, size.1);
     Split::new(look, name, size, left, on_move, panes).into()
+}
+
+/// A box for several lines of text. The app owns `content`, and applies each
+/// edit it is sent with `content.perform(edit)`.
+pub fn text_area<'a, Message: Clone + 'a>(
+    look: &Look,
+    name: &str,
+    content: &'a TextContent,
+    height: f32,
+    on_edit: fn(TextEdit) -> Message,
+) -> Element<'a, Message> {
+    TextArea::new(look, name, content, height, on_edit).into()
 }
 
 /// A strip of controls along the top of a window.

@@ -2,7 +2,7 @@
 
 use pewter_ui::{
     Color, Element, Look, TreeRow, color_picker, column, date_picker, glyphs, icon_grid, label,
-    panel, split_view, tree_list,
+    panel, split_view, text_area, tree_list,
 };
 
 use super::{Gallery, Message};
@@ -78,7 +78,7 @@ pub fn toggle(folders: &mut [bool; 2], row: usize) {
     }
 }
 
-fn shapes<'a>(gallery: &Gallery, look: &Look) -> Vec<Element<'a, Message>> {
+fn shapes<'a>(gallery: &'a Gallery, look: &Look) -> Vec<Element<'a, Message>> {
     let tree = rows(gallery.folders);
     let branch = tree.get(gallery.branch).map_or("", |row| row.name.as_str());
     let words = format!("Branch: {branch}");
@@ -94,10 +94,11 @@ fn shapes<'a>(gallery: &Gallery, look: &Look) -> Vec<Element<'a, Message>> {
             Message::MoveSplit,
             panes,
         ),
+        text_area(look, "Notes", &gallery.notes, 60.0, Message::EditNotes),
     ]
 }
 
-pub fn one_look<'a>(gallery: &Gallery, look: &Look) -> Element<'a, Message> {
+pub fn one_look<'a>(gallery: &'a Gallery, look: &Look) -> Element<'a, Message> {
     let mut items = vec![label(look, &look.name)];
     items.extend(pickers(gallery, look));
     items.extend(shapes(gallery, look));

@@ -35,7 +35,7 @@ does not try every control all three ways.
 - [x] Spinner, level meter
 - [x] Text, password and search fields (a screen reader can read them; AccessKit
       cannot yet let one edit them)
-- [ ] Multi-line text
+- [x] Multi-line text (a screen reader can read it, not edit it)
 - [x] Pop-up menu and menu (no submenus yet)
 - [x] Context menu, tooltip
 - [x] Scroll bar and scroll view (arrows at each end; tabbing to a control that

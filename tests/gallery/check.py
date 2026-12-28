@@ -441,6 +441,20 @@ def check_split():
     check("reader: the divider can be set", settles(lambda: value(bar) == 60))
 
 
+def check_text_area():
+    notes = find("Notes", "entry")
+    check("reader: several lines can be read",
+          contents(notes) == "Dear diary,\nit works.")
+    click(notes)
+    check("mouse: clicking a text area focuses it",
+          settles(lambda: has(notes, Atspi.StateType.FOCUSED)))
+    subprocess.run(["wtype", "-s", "300", "-M", "ctrl", "-k", "End", "-m", "ctrl"], check=True)
+    pause()
+    subprocess.run(["wtype", "-s", "300", " Yes."], check=True)
+    check("keyboard: typing goes into a text area",
+          settles(lambda: contents(notes).endswith("it works. Yes.")))
+
+
 def show_second_page():
     click(find("Second page", "toggle button"))
     check("mouse: the second page opens",
@@ -459,7 +473,8 @@ for test in (check_label, check_disabled, check_checkbox, check_slider, check_st
              check_tab_arrows,
              check_tab_key, check_group, check_text_fields, check_list,
              show_second_page, check_scroll, check_menus, check_hover, check_frames, check_icon_button,
-             check_pickers, check_tree, check_split):
+             check_pickers, check_tree, check_split,
+             check_text_area):
     try:
         test()
     except Exception as error:

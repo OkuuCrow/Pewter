@@ -6,7 +6,8 @@ mod second;
 mod third;
 
 use pewter_ui::{
-    BuiltInLook, Element, Limits, Look, Month, TreeAsk, column, day_of, row, toggle_button,
+    BuiltInLook, Element, Limits, Look, Month, TextContent, TextEdit, TreeAsk, column, day_of, row,
+    toggle_button,
 };
 
 const WINDOW_WIDTH: f32 = 1200.0;
@@ -36,6 +37,7 @@ struct Gallery {
     folders: [bool; 2],
     branch: usize,
     split: f32,
+    notes: TextContent,
     /// The row chosen in the pop-up menu.
     size: usize,
     /// The last command picked from the menu.
@@ -58,6 +60,7 @@ enum Message {
     PickDay(usize),
     Tree(TreeAsk),
     MoveSplit(f32),
+    EditNotes(TextEdit),
     PickSize(usize),
     Command(usize),
 }
@@ -96,6 +99,7 @@ fn start() -> Gallery {
         folders: [true, false],
         branch: 0,
         split: 90.0,
+        notes: TextContent::with_text("Dear diary,\nit works."),
     }
 }
 
@@ -119,6 +123,7 @@ fn update(gallery: &mut Gallery, message: Message) {
         Message::Tree(TreeAsk::Pick(row)) => gallery.branch = row,
         Message::Tree(TreeAsk::Toggle(row)) => third::toggle(&mut gallery.folders, row),
         Message::MoveSplit(left) => gallery.split = left,
+        Message::EditNotes(edit) => gallery.notes.perform(edit),
         Message::PickSize(size) => gallery.size = size,
         Message::Command(command) => gallery.command = command,
     }
