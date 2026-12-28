@@ -38,6 +38,28 @@ frames at 60 Hz, so frame time needs watching as windows get bigger.
 
 All changes to upstream code are in `vendor/changes.patch`.
 
+## Drawing cost
+
+Profiled with Valgrind while the gallery animated (release build, 1200 × 1040).
+The top two functions were in `tiny-skia`: applying the clip mask (`mask_u8`,
+about a third of all instructions) and filling color.
+
+The likely reason, from reading `iced_tiny_skia`: to repaint a small changed
+area, it draws **every** shape touching that area in full, through a mask that
+throws away the pixels outside it. A window-sized background is therefore
+processed completely for each spinner that turns. This has not been proved by
+changing it.
+
+Choices, none taken yet:
+
+1. Patch `iced_tiny_skia` to cut plain rectangles down to the changed area
+   before drawing them. Small change, but one more patched library.
+2. Draw with the graphics card (`wgpu`) where there is one, and keep the
+   software renderer as the fallback the recovery plan needs anyway.
+3. Report it upstream and wait.
+
+This has to be settled before the menu bar, which must be cheap all day.
+
 ## Rules that follow from this
 
 - Every `pewter-ui` widget must implement `a11y_nodes`, and wrappers must pass

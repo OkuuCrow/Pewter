@@ -66,7 +66,8 @@ does not try every control all three ways.
 - [ ] **Animation is too expensive.** With four striped bars and four spinners
       moving, the release gallery used about 3.4 s of processor time in 5 s
       (roughly 70% of one core) in headless Sway on the ThinkPad. With the same
-      controls still it used none. The cause has not been investigated.
+      controls still it used none. See "Drawing cost" in
+      [the toolkit decision](decisions/0001-toolkit.md).
 
 ### To finish
 
