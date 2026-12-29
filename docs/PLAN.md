@@ -38,8 +38,7 @@ does not try every control all three ways.
 - [x] Multi-line text (a screen reader can read it, not edit it)
 - [x] Pop-up menu and menu (no submenus yet)
 - [x] Context menu, tooltip
-- [x] Scroll bar and scroll view (arrows at each end; tabbing to a control that
-      is scrolled out of sight does not bring it into view)
+- [x] Scroll bar and scroll view (arrows at each end; follows the Tab key)
 - [x] Split view (side by side only)
 - [x] List (arrows, Home and End; does not scroll yet)
 - [x] Icon grid
@@ -54,10 +53,11 @@ does not try every control all three ways.
       toolkit's editor cannot align them; no right-to-left language has been
       typed into it)
 - [x] Pictures of the gallery at 100, 125, 150 and 200%, compared by
-      `tests/pictures/run.sh` (made and checked on Fedora; not run in CI, and not
-      tried on the other distributions)
-- [ ] Automated mouse, keyboard and screen reader tests for every control
-      (started: `tests/gallery/run.sh`, not yet run in CI)
+      `tests/pictures/run.sh` (made and checked on Fedora, and run in CI)
+- [x] Automated mouse, keyboard and screen reader tests
+      (`tests/gallery/run.sh`, run in CI; the mouse wheel is not tried, and a
+      few controls have no keyboard or screen reader use to test: tooltips,
+      dragging a selection box)
 
 ### Known bugs
 

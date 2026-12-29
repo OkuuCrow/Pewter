@@ -14,7 +14,9 @@ use std::time::Instant;
 
 use iced::advanced::widget::{Operation, Tree, tree};
 use iced::advanced::{Clipboard, Layout, Renderer as _, Shell, Widget, layout, overlay, renderer};
-use iced::{Element, Event, Length, Point, Rectangle, Renderer, Size, Theme, Vector, mouse};
+use iced::{
+    Element, Event, Length, Point, Rectangle, Renderer, Size, Theme, Vector, mouse, window,
+};
 use iced_accessibility::A11yTree;
 use pewter_theme::{Look, metrics};
 
@@ -23,6 +25,8 @@ use super::scroll_bar::{Bar, Part};
 use super::scroll_math::Sizes;
 use crate::direction;
 
+#[path = "scroll_follow.rs"]
+mod follow;
 #[path = "scroll_input.rs"]
 mod input;
 
@@ -37,6 +41,8 @@ pub struct State {
     pub grip: f32,
     /// While an arrow or the track is held: when to move again.
     pub repeat_at: Option<Instant>,
+    /// The focused control the view last followed, by its place.
+    pub followed: Option<(f32, f32)>,
 }
 
 pub struct ScrollView<'a, Message> {
@@ -97,6 +103,7 @@ impl<Message> Widget<Message, Theme, Renderer> for ScrollView<'_, Message> {
             held: None,
             grip: 0.0,
             repeat_at: None,
+            followed: None,
         })
     }
 
@@ -183,6 +190,11 @@ impl<Message> Widget<Message, Theme, Renderer> for ScrollView<'_, Message> {
             shell,
             viewport,
         );
+        if matches!(event, Event::Window(window::Event::RedrawRequested(_))) {
+            let state = tree.state.downcast_mut::<State>();
+            let children = tree.children.as_mut_slice();
+            follow::follow(state, &mut self.content, children, layout, renderer, shell);
+        }
         if !shell.is_event_captured() {
             let state = tree.state.downcast_mut::<State>();
             input::handle(state, event, cursor, layout, shell);

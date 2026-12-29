@@ -14,6 +14,9 @@ fn lines<'a>(look: &Look) -> Element<'a, Message> {
     for number in 1..=20 {
         items.push(label(look, &format!("Line number {number}")));
     }
+    // Out of sight until the view is scrolled, or Tab is pressed.
+    let bottom = button(look, "Bottom").on_press(Message::Pressed);
+    items.push(bottom.into());
     column(items)
 }
 

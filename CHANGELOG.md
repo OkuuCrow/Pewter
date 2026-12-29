@@ -22,6 +22,7 @@
 - Icons can be marked by dragging a box and carried as outlines.
 - Tree list columns that can be sorted and resized.
 - Right-to-left layout for every control.
+- A scroll view follows the Tab key.
 - Holding a stepper arrow keeps counting.
 - Screen readers can read plain text.
 - A list with one row picked.

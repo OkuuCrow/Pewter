@@ -4,7 +4,7 @@ import os
 import subprocess
 
 from reader import Atspi
-from reader import (presses_so_far, settles, send_mouse, move_to, key, walk, find, has, box, click, value, check, menu_rows)
+from reader import (pause, presses_so_far, settles, send_mouse, move_to, key, walk, find, has, box, click, value, check, menu_rows)
 
 
 def show_second_page():
@@ -28,6 +28,13 @@ def check_scroll():
     check("keyboard: Page Up moves up", settles(lambda: value(bar) < bottom))
     bar.get_value_iface().set_current_value(0)
     check("reader: the scroll position can be set", settles(lambda: value(bar) == 0))
+    bar.get_component_iface().grab_focus()
+    pause()
+    key("Tab")
+    check("keyboard: Tab scrolls to a control that was out of sight",
+          settles(lambda: value(bar) == bottom))
+    bar.get_value_iface().set_current_value(0)
+    check("the view does not snap back to it", settles(lambda: value(bar) == 0))
 
     send_mouse(move_to(area.x + area.width / 2, area.y + 20), "down",
                move_to(area.x + area.width / 2, area.y + area.height), "up")
