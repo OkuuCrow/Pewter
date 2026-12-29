@@ -1,20 +1,6 @@
-diff -ru upstream/accesskit_unix/context.rs pewter/accesskit_unix/context.rs
---- upstream/accesskit_unix/context.rs	2026-12-28 12:20:25.421689531 -0500
-+++ pewter/accesskit_unix/context.rs	2026-12-28 12:20:25.424845085 -0500
-@@ -151,7 +151,9 @@
-     );
- 
-     let status = StatusProxy::new(&session_bus).await?;
--    let changes = status.receive_screen_reader_enabled_changed().await.fuse();
-+    // Pewter patch: watch IsEnabled, as upstream AccessKit does. Current
-+    // at-spi2-core has no ScreenReaderEnabled property, so the old line never fired.
-+    let changes = status.receive_is_enabled_changed().await.fuse();
-     pin!(changes);
- 
-     #[cfg(not(feature = "tokio"))]
 diff -ru upstream/iced_winit/a11y.rs pewter/iced_winit/a11y.rs
---- upstream/iced_winit/a11y.rs	2026-12-28 13:37:41.321076706 -0500
-+++ pewter/iced_winit/a11y.rs	2026-12-28 13:37:41.322204178 -0500
+--- upstream/iced_winit/a11y.rs
++++ pewter/iced_winit/a11y.rs
 @@ -9,6 +9,8 @@
  
  pub struct WinitActivationHandler {
@@ -50,9 +36,18 @@ diff -ru upstream/iced_winit/a11y.rs pewter/iced_winit/a11y.rs
  }
  
 diff -ru upstream/iced_winit/lib.rs pewter/iced_winit/lib.rs
---- upstream/iced_winit/lib.rs	2026-12-28 13:37:41.321413515 -0500
-+++ pewter/iced_winit/lib.rs	2026-12-28 13:37:41.322257368 -0500
-@@ -194,6 +194,10 @@
+--- upstream/iced_winit/lib.rs
++++ pewter/iced_winit/lib.rs
+@@ -21,6 +21,8 @@
+ 
+ #[path = "application/drag_resize.rs"]
+ mod drag_resize;
++// Pewter patch.
++mod pewter_batch;
+ 
+ use dnd::DndSurface;
+ pub use iced_debug as debug;
+@@ -194,6 +196,10 @@
              window::Id,
              (u64, iced_accessibility::accesskit_winit::Adapter),
          >,
@@ -63,7 +58,7 @@ diff -ru upstream/iced_winit/lib.rs pewter/iced_winit/lib.rs
  
          #[cfg(target_arch = "wasm32")]
          is_booted: std::rc::Rc<std::cell::RefCell<bool>>,
-@@ -219,6 +223,8 @@
+@@ -219,6 +225,8 @@
  
          #[cfg(feature = "a11y")]
          adapters: Default::default(),
@@ -72,7 +67,7 @@ diff -ru upstream/iced_winit/lib.rs pewter/iced_winit/lib.rs
  
          #[cfg(target_arch = "wasm32")]
          canvas: None,
-@@ -254,6 +260,16 @@
+@@ -254,6 +262,16 @@
              window_id: winit::window::WindowId,
              event: winit::event::WindowEvent,
          ) {
@@ -89,7 +84,7 @@ diff -ru upstream/iced_winit/lib.rs pewter/iced_winit/lib.rs
              #[cfg(target_os = "windows")]
              let is_move_or_resize = matches!(
                  event,
-@@ -562,6 +578,14 @@
+@@ -562,6 +580,14 @@
                                  );
                              }
                              #[cfg(feature = "a11y")]
@@ -104,7 +99,7 @@ diff -ru upstream/iced_winit/lib.rs pewter/iced_winit/lib.rs
                              Control::AccessibilityEnabled(event) => {
                                  self.process_event(
                                      event_loop,
-@@ -625,6 +649,8 @@
+@@ -625,6 +651,8 @@
                              #[cfg(feature = "a11y")]
                              Control::Cleanup(id) => {
                                  _ = self.adapters.remove(&id);
@@ -113,7 +108,7 @@ diff -ru upstream/iced_winit/lib.rs pewter/iced_winit/lib.rs
                              }
                          },
                          _ => {
-@@ -656,31 +682,32 @@
+@@ -656,31 +684,32 @@
  
              let activation_handler = WinitActivationHandler {
                  proxy: self.control_sender.clone(),
@@ -158,7 +153,7 @@ diff -ru upstream/iced_winit/lib.rs pewter/iced_winit/lib.rs
          }
      }
  
-@@ -746,6 +773,13 @@
+@@ -746,6 +775,13 @@
      AccessibilityEnabled(bool),
      #[cfg(feature = "a11y")]
      InitAdapter(window::Id, Arc<dyn winit::window::Window>),
@@ -172,7 +167,16 @@ diff -ru upstream/iced_winit/lib.rs pewter/iced_winit/lib.rs
      PlatformSpecific(crate::platform_specific::Event),
      AboutToWait,
      Winit(winit::window::WindowId, winit::event::WindowEvent),
-@@ -1230,6 +1264,24 @@
+@@ -793,6 +829,8 @@
+ 
+     let mut compositor = None;
+     let mut events = Vec::new();
++    // Pewter patch: where each window's mouse was in the last batch handled.
++    let mut moved_to = std::collections::HashMap::new();
+     let mut messages = Vec::new();
+     let mut actions = 0;
+ 
+@@ -1230,6 +1268,24 @@
                      .update_subsurfaces(id, window.raw.rwh_06_window_handle());
                  draw_span.finish();
  
@@ -197,7 +201,62 @@ diff -ru upstream/iced_winit/lib.rs pewter/iced_winit/lib.rs
                  if let user_interface::State::Updated {
                      redraw_request,
                      input_method,
-@@ -1667,6 +1719,11 @@
+@@ -1405,6 +1461,8 @@
+ 
+                 let mut uis_stale = false;
+                 let mut resized = false;
++                // Pewter patch: events kept for the next turn.
++                let mut later = Vec::new();
+                 for (id, window) in window_manager.iter_mut() {
+                     if skip && !window.resize_enabled {
+                         continue;
+@@ -1412,14 +1470,25 @@
+                     let interact_span = debug::interact(id);
+                     let mut window_events = vec![];
+ 
++                    // Pewter patch: see PEWTER-PATCH.md.
++                    let mut batch = pewter_batch::Batch::default();
+                     events.retain(|(window_id, event)| {
+-                        if *window_id == Some(id) {
++                        if *window_id != Some(id) {
++                            return true;
++                        }
++                        if batch.takes(event) {
+                             window_events.push(event.clone());
+-                            false
+                         } else {
+-                            true
++                            later.push((*window_id, event.clone()));
+                         }
++                        false
+                     });
++                    let cursor = batch.cursor(&mut moved_to, id, window.state.cursor());
++                    if batch.left_some() {
++                        window.request_redraw(
++                            core::window::RedrawRequest::NextFrame,
++                        );
++                    }
+                     #[cfg(wayland_platform)]
+                     window_events.push(core::Event::PlatformSpecific(
+                         core::event::PlatformSpecific::Wayland(
+@@ -1433,7 +1502,7 @@
+                         .expect("Get user interface")
+                         .update(
+                             &window_events,
+-                            window.state.cursor(),
++                            cursor,
+                             &mut window.renderer,
+                             &mut clipboard,
+                             &mut messages,
+@@ -1545,6 +1614,7 @@
+                         status: core::event::Status::Ignored,
+                     });
+                 }
++                events.append(&mut later);
+ 
+                 if !messages.is_empty() || uis_stale {
+                     let cached_interfaces: FxHashMap<_, _> =
+@@ -1667,6 +1737,11 @@
              #[cfg(feature = "a11y")]
              Event::AccessibilityEnabled(enabled) => {
                  a11y_enabled = enabled;
@@ -209,7 +268,7 @@ diff -ru upstream/iced_winit/lib.rs pewter/iced_winit/lib.rs
              }
              Event::PlatformSpecific(e) => {
                  crate::platform_specific::handle_event(
-@@ -2729,3 +2786,34 @@
+@@ -2729,3 +2804,34 @@
  }
  
  pub use platform_specific::*;
@@ -244,6 +303,85 @@ diff -ru upstream/iced_winit/lib.rs pewter/iced_winit/lib.rs
 +        }
 +    });
 +}
+diff -ru upstream/iced_winit/pewter_batch.rs pewter/iced_winit/pewter_batch.rs
+--- upstream/iced_winit/pewter_batch.rs
++++ pewter/iced_winit/pewter_batch.rs
+@@ -0,0 +1,61 @@
++// Pewter patch. Events wait in a queue, and the toolkit used to give every one
++// of them the mouse's newest position. When the program lagged, a press landed
++// wherever the mouse had gone since, and a quick drag was missed.
++//
++// So a batch now ends just before the first mouse move that follows a button
++// press or release. The rest is handled on the next turn, in order.
++
++use std::collections::HashMap;
++
++use crate::core::{self, Point, mouse, window};
++
++#[derive(Default)]
++pub struct Batch {
++    clicked: bool,
++    full: bool,
++    moved: Option<Point>,
++}
++
++impl Batch {
++    /// Whether this event belongs to the batch. Once one is refused, so are all
++    /// that follow, so that nothing is handled out of order.
++    pub fn takes(&mut self, event: &core::Event) -> bool {
++        match event {
++            core::Event::Mouse(mouse::Event::CursorMoved { position }) => {
++                self.full |= self.clicked;
++                if !self.full {
++                    self.moved = Some(*position);
++                }
++            }
++            core::Event::Mouse(
++                mouse::Event::ButtonPressed(_) | mouse::Event::ButtonReleased(_),
++            ) => self.clicked = true,
++            _ => {}
++        }
++        !self.full
++    }
++
++    /// Whether events were left for the next turn.
++    pub fn left_some(&self) -> bool {
++        self.full
++    }
++
++    /// Where the mouse was while this batch happened.
++    pub fn cursor(
++        &self,
++        moved_to: &mut HashMap<window::Id, Point>,
++        id: window::Id,
++        now: mouse::Cursor,
++    ) -> mouse::Cursor {
++        if let Some(point) = self.moved {
++            let _ = moved_to.insert(id, point);
++        }
++        match (self.clicked, moved_to.get(&id)) {
++            // Only a click needs the older position.
++            (true, Some(point)) if now != mouse::Cursor::Unavailable => {
++                mouse::Cursor::Available(*point)
++            }
++            _ => now,
++        }
++    }
++}
+diff -ru upstream/accesskit_unix/context.rs pewter/accesskit_unix/context.rs
+--- upstream/accesskit_unix/context.rs	2026-12-28 12:20:25.421689531 -0500
++++ pewter/accesskit_unix/context.rs	2026-12-28 12:20:25.424845085 -0500
+@@ -151,7 +151,9 @@
+     );
+ 
+     let status = StatusProxy::new(&session_bus).await?;
+-    let changes = status.receive_screen_reader_enabled_changed().await.fuse();
++    // Pewter patch: watch IsEnabled, as upstream AccessKit does. Current
++    // at-spi2-core has no ScreenReaderEnabled property, so the old line never fired.
++    let changes = status.receive_is_enabled_changed().await.fuse();
+     pin!(changes);
+ 
+     #[cfg(not(feature = "tokio"))]
 diff -ru upstream/accesskit_atspi_common/node.rs pewter/accesskit_atspi_common/node.rs
 --- upstream/accesskit_atspi_common/node.rs	2026-12-28 15:31:47.045390899 -0500
 +++ pewter/accesskit_atspi_common/node.rs	2026-12-28 15:31:47.046088123 -0500

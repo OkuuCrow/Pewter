@@ -79,7 +79,6 @@ def check_columns():
     area = box(heading)
     middle = area.y + area.height / 2
     send_mouse(move_to(area.x + area.width - 1, middle), "down")
-    time.sleep(1.5)
     send_mouse(move_to(area.x + 110, middle), "up")
     check("mouse: a column's edge can be dragged",
           settles(lambda: abs(box(find("Name", "column header")).width - 110) <= 3))
@@ -96,8 +95,6 @@ def check_split():
     area = box(bar)
     middle = area.y + area.height / 2
     send_mouse(move_to(area.x + area.width / 2, middle), "down")
-    # As with the slider, let the press arrive before moving (see "Known bugs").
-    time.sleep(1.5)
     send_mouse(move_to(area.x + 40, middle), "up")
     check("mouse: the divider can be dragged", settles(lambda: value(bar) > start + 25))
     moved = value(bar)
@@ -127,7 +124,6 @@ def check_rubber_band():
 
     area = box(find("Desktop", "list box"))
     send_mouse(move_to(area.x + 2, area.y + 2), "down")
-    time.sleep(1.5)
     send_mouse(move_to(area.x + area.width - 80, area.y + area.height - 2))
     check("mouse: a dragged box marks the icons it touches", settles(lambda: marked(2)))
     send_mouse(move_to(area.x + area.width - 2, area.y + area.height - 2))
@@ -137,7 +133,6 @@ def check_rubber_band():
     # Carry them, and take a picture of the outlines on the way.
     icon = box(find("Mail", "list item"))
     send_mouse(move_to(icon.x + icon.width / 2, icon.y + icon.height / 2), "down")
-    time.sleep(1.5)
     send_mouse(move_to(icon.x + 90, icon.y + 70))
     time.sleep(1)
     subprocess.run(["grim", os.path.join(os.environ["WORK"], "carry.png")], check=True)

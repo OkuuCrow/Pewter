@@ -2,7 +2,7 @@
 
 Source: https://github.com/pop-os/iced, commit 0fd022e, folder winit.
 
-Four fixes, in src/lib.rs and src/a11y.rs (search for "Pewter patch"):
+Five fixes, in src/lib.rs and src/a11y.rs (search for "Pewter patch"):
 
 1. The fork creates a screen reader adapter for every window but never sends it
    the widgets, so a screen reader sees empty windows. The code that did was
@@ -13,6 +13,8 @@ Four fixes, in src/lib.rs and src/a11y.rs (search for "Pewter patch"):
    reader stays silent while someone moves with Tab.
 4. Window events are never passed to the adapter, so no window is ever marked
    as active and focus is not reported.
+5. Waiting events are all given the mouse's newest position, so a slow program
+   sees a press where the mouse went afterwards (src/pewter_batch.rs).
 
 https://github.com/pop-os/libcosmic/issues/1569 reports the first one.
 

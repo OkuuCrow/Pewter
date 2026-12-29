@@ -86,7 +86,6 @@ def check_stepper():
           settles(lambda: value(stepper) >= min(start + 30, 100)))
     send_mouse("up")
     stopped = value(stepper)
-    time.sleep(1.5)
     check("mouse: letting go stops the count", value(stepper) == stopped)
 
 

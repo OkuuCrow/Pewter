@@ -21,6 +21,8 @@
 
 #[path = "application/drag_resize.rs"]
 mod drag_resize;
+// Pewter patch.
+mod pewter_batch;
 
 use dnd::DndSurface;
 pub use iced_debug as debug;
@@ -827,6 +829,8 @@ async fn run_instance<P>(
 
     let mut compositor = None;
     let mut events = Vec::new();
+    // Pewter patch: where each window's mouse was in the last batch handled.
+    let mut moved_to = std::collections::HashMap::new();
     let mut messages = Vec::new();
     let mut actions = 0;
 
@@ -1457,6 +1461,8 @@ async fn run_instance<P>(
 
                 let mut uis_stale = false;
                 let mut resized = false;
+                // Pewter patch: events kept for the next turn.
+                let mut later = Vec::new();
                 for (id, window) in window_manager.iter_mut() {
                     if skip && !window.resize_enabled {
                         continue;
@@ -1464,14 +1470,25 @@ async fn run_instance<P>(
                     let interact_span = debug::interact(id);
                     let mut window_events = vec![];
 
+                    // Pewter patch: see PEWTER-PATCH.md.
+                    let mut batch = pewter_batch::Batch::default();
                     events.retain(|(window_id, event)| {
-                        if *window_id == Some(id) {
-                            window_events.push(event.clone());
-                            false
-                        } else {
-                            true
+                        if *window_id != Some(id) {
+                            return true;
                         }
+                        if batch.takes(event) {
+                            window_events.push(event.clone());
+                        } else {
+                            later.push((*window_id, event.clone()));
+                        }
+                        false
                     });
+                    let cursor = batch.cursor(&mut moved_to, id, window.state.cursor());
+                    if batch.left_some() {
+                        window.request_redraw(
+                            core::window::RedrawRequest::NextFrame,
+                        );
+                    }
                     #[cfg(wayland_platform)]
                     window_events.push(core::Event::PlatformSpecific(
                         core::event::PlatformSpecific::Wayland(
@@ -1485,7 +1502,7 @@ async fn run_instance<P>(
                         .expect("Get user interface")
                         .update(
                             &window_events,
-                            window.state.cursor(),
+                            cursor,
                             &mut window.renderer,
                             &mut clipboard,
                             &mut messages,
@@ -1597,6 +1614,7 @@ async fn run_instance<P>(
                         status: core::event::Status::Ignored,
                     });
                 }
+                events.append(&mut later);
 
                 if !messages.is_empty() || uis_stale {
                     let cached_interfaces: FxHashMap<_, _> =
