@@ -23,6 +23,7 @@
 - Tree list columns that can be sorted and resized.
 - Right-to-left layout for every control.
 - A scroll view follows the Tab key.
+- Any control can be switched off with `disabled`.
 - Holding a stepper arrow keeps counting.
 - Screen readers can read plain text.
 - A list with one row picked.

@@ -1,8 +1,9 @@
 // The second page of the gallery: scroll views and the controls after them.
 
 use pewter_ui::{
-    Element, Look, alert, button, column, context_menu, default_button, glyphs, icon_button, label,
-    menu, panel, popup_menu, scroll_view, sheet, status_line, toolbar, tooltip,
+    Element, Look, alert, button, column, context_menu, default_button, disabled, glyphs,
+    icon_button, label, list, menu, panel, popup_menu, scroll_view, sheet, status_line, tabs,
+    toolbar, tooltip,
 };
 
 const COMMANDS: [&str; 4] = ["Open", "Duplicate", "-", "Get Info"];
@@ -71,6 +72,20 @@ fn boxes<'a>(look: &Look) -> Vec<Element<'a, Message>> {
     ]
 }
 
+/// Controls that are switched off, to see that they can still be read.
+fn switched_off<'a>(look: &Look) -> Vec<Element<'a, Message>> {
+    let menu = popup_menu(look, "Off menu", &["Unavailable"], 0, Message::PickSize);
+    let names = ["One", "Two"];
+    let page = label(look, "Off page");
+    let pages = tabs(look, "Off tabs", &names, 0, Message::Command, page);
+    let rows = list(look, "Off list", &["First", "Second"], 0).on_pick(Message::PickDrive);
+    vec![
+        disabled(look, menu),
+        disabled(look, pages),
+        disabled(look, rows.into()),
+    ]
+}
+
 pub fn one_look<'a>(gallery: &Gallery, look: &Look) -> Element<'a, Message> {
     let mut items = vec![
         label(look, &look.name),
@@ -80,5 +95,6 @@ pub fn one_look<'a>(gallery: &Gallery, look: &Look) -> Element<'a, Message> {
     items.extend(boxes(look));
     let presses = format!("{} presses so far", gallery.presses);
     items.push(status_line(look, &presses));
+    items.extend(switched_off(look));
     panel(look, column(items))
 }

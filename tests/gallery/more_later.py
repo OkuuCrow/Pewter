@@ -1,6 +1,8 @@
 # The second and third pages: ways of using their controls that second_page.py
 # and third_page.py do not try.
 
+import time
+
 from reader import Atspi, check, chosen, click, find, has, key, pause, presses_so_far, settles
 
 
@@ -25,6 +27,18 @@ def check_framed_buttons():
     focus(save)
     key("Return")
     check("keyboard: a button in a sheet can be pressed", settles(lambda: status(3)))
+
+
+def check_switched_off():
+    row = find("Second", "list item")
+    check("reader: a switched off row is reported as disabled",
+          not has(row, Atspi.StateType.ENABLED))
+    click(row)
+    time.sleep(1)
+    check("mouse: a switched off list ignores a click",
+          not has(row, Atspi.StateType.SELECTED))
+    check("reader: a switched off menu is reported as disabled",
+          not has(find("Off menu", "combo box"), Atspi.StateType.ENABLED))
 
 
 def check_picking_by_reader():

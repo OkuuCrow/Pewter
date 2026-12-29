@@ -10,10 +10,11 @@ mod grids;
 mod hard;
 
 pub use controls::{
-    alert, busy_bar, button, checkbox, column, context_menu, default_button, disclosure, group_box,
-    icon_button, label, level_meter, list, menu, panel, password_field, popup_menu, progress_bar,
-    radio, row, scroll_view, search_field, sheet, slider, spinner, split_view, status_line,
-    stepper, tabs, text_area, text_field, tick_slider, toggle_button, toolbar, tooltip, tree_list,
+    alert, busy_bar, button, checkbox, column, context_menu, default_button, disabled, disclosure,
+    group_box, icon_button, label, level_meter, list, menu, panel, password_field, popup_menu,
+    progress_bar, radio, row, scroll_view, search_field, sheet, slider, spinner, split_view,
+    status_line, stepper, tabs, text_area, text_field, tick_slider, toggle_button, toolbar,
+    tooltip, tree_list,
 };
 pub use direction::{right_to_left, set_right_to_left};
 pub use grids::{color_picker, date_picker, day_of, icon_field, icon_grid};

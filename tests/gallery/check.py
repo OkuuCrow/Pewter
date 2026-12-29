@@ -26,6 +26,7 @@ LEFT_TO_RIGHT = (
     more_first.check_presses, more_first.check_triangle_and_tabs, more_first.check_numbers,
     second.show_second_page, second.check_scroll, second.check_menus, second.check_hover,
     second.check_frames, second.check_icon_button, more_later.check_framed_buttons,
+    more_later.check_switched_off,
     third.check_pickers, third.check_tree, third.check_columns, third.check_split,
     third.check_text_area, third.check_rubber_band, more_later.check_picking_by_reader,
 )

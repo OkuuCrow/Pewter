@@ -8,6 +8,7 @@ use pewter_theme::Look;
 
 use crate::direction::right_to_left;
 use crate::hard::busy::{Busy, Shape};
+use crate::hard::disabled::Disabled;
 use crate::hard::frame::{Frame, Kind as FrameKind};
 use crate::hard::group_box::GroupBox;
 use crate::hard::hover::{Extra, Hover};
@@ -245,6 +246,15 @@ pub fn text_area<'a, Message: Clone + 'a>(
     on_edit: fn(TextEdit) -> Message,
 ) -> Element<'a, Message> {
     TextArea::new(look, name, content, height, on_edit).into()
+}
+
+/// Switches `content` off: it ignores input, looks faded, and screen readers
+/// are told it is unavailable.
+pub fn disabled<'a, Message: 'a>(
+    look: &Look,
+    content: Element<'a, Message>,
+) -> Element<'a, Message> {
+    Disabled::new(look, content).into()
 }
 
 /// A strip of controls along the top of a window.
