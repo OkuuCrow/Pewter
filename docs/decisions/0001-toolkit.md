@@ -1,6 +1,6 @@
 # 0001: Interface toolkit
 
-Date: 2026-12-28. Status: chosen, with seven workarounds and one build setting.
+Date: 2026-12-28. Status: chosen, with eight workarounds and one build setting.
 
 ## Decision
 
@@ -30,6 +30,7 @@ through the accessibility tree. All passed.
 | The focused widget is never reported, only the window | `vendor/iced_winit` |
 | Window events never reach the adapter, so no window is marked active | `vendor/iced_winit` |
 | Disabled buttons are reported to screen readers as enabled | `vendor/accesskit_atspi_common` |
+| A slow app gives a click the mouse's newer position, so quick drags are missed | `vendor/iced_winit` |
 | Built without optimization, the software renderer takes up to 0.9 s per frame at 1200 × 760 | Optimize libraries in development builds (`Cargo.toml`) |
 
 With optimization, a release build of the gallery took about 8 ms for a small
@@ -40,25 +41,23 @@ All changes to upstream code are in `vendor/changes.patch`.
 
 ## Drawing cost
 
-Profiled with Valgrind while the gallery animated (release build, 1200 × 1040).
-The top two functions were in `tiny-skia`: applying the clip mask (`mask_u8`,
-about a third of all instructions) and filling color.
+Settled on 2026-12-28. With four striped bars and four spinners moving, the
+release gallery used about 3.3 s of processor time in every 5 s; now it uses
+0.2 s.
 
-The likely reason, from reading `iced_tiny_skia`: to repaint a small changed
-area, it draws **every** shape touching that area in full, through a mask that
-throws away the pixels outside it. A window-sized background is therefore
-processed completely for each spinner that turns. This has not been proved by
-changing it.
+The cause was in Pewter's own drawing, not the toolkit. The renderer finds what
+to repaint by comparing a frame with the last one shape by shape, in order. The
+striped bar drew a different number of shapes from frame to frame, so everything
+listed after it looked changed, and the window was repainted many times over.
+The rule that prevents it is in `docs/learn/widgets.md`.
 
-Choices, none taken yet:
+An earlier version of this note blamed the renderer's clip mask and proposed
+patching it. That patch was tried: it saved about a third on its own, and nothing
+once the real cause was fixed, so it was not kept. `wgpu` and reporting upstream
+were not needed either.
 
-1. Patch `iced_tiny_skia` to cut plain rectangles down to the changed area
-   before drawing them. Small change, but one more patched library.
-2. Draw with the graphics card (`wgpu`) where there is one, and keep the
-   software renderer as the fallback the recovery plan needs anyway.
-3. Report it upstream and wait.
-
-This has to be settled before the menu bar, which must be cheap all day.
+The same weakness still applies in a small way: when something adds or removes a
+shape, such as a focus ring appearing, what is listed after it is repainted once.
 
 ## Rules that follow from this
 

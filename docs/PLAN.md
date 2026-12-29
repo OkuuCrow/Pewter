@@ -13,13 +13,12 @@ owner has tried it.
       reader (headless Sway only)
 - [x] Look files and the loader, with tests
 - [x] CI on GitHub: format, lint, tests, dependency checks
-- [ ] Gallery showing every control in all four looks
+- [x] Gallery showing every control in all four looks (three pages)
 
 ### Controls
 
 A ticked control was used with mouse, keyboard or screen reader in headless
-Sway, on the Pewter look. `tests/gallery/check.py` repeats most of these; it
-does not try every control all three ways.
+Sway, on the Pewter look. `tests/gallery/run.sh` repeats them.
 
 - [x] Button, default button, toggle button
 - [x] Checkbox (with mixed state), radio button
@@ -40,7 +39,7 @@ does not try every control all three ways.
 - [x] Context menu, tooltip
 - [x] Scroll bar and scroll view (arrows at each end; follows the Tab key)
 - [x] Split view (side by side only)
-- [x] List (arrows, Home and End; does not scroll yet)
+- [x] List (arrows, Home and End; does not scroll on its own)
 - [x] Icon grid
 - [x] Tree list with resizable, sortable columns
 - [x] Date picker, color picker
@@ -48,6 +47,8 @@ does not try every control all three ways.
       alert does not yet block its window or answer Enter and Escape)
 - [x] Drag ghost, rubber band selection (in icon grids; dropping is left to the
       app)
+- [x] Hover, pressed, focused and disabled looks (any control can be switched
+      off with `disabled`; picked rows have no separate pressed look)
 - [x] Right-to-left layout for every control (mirrored and tested; the
       multi-line text box still starts its lines on the left, because the
       toolkit's editor cannot align them; no right-to-left language has been
@@ -55,32 +56,28 @@ does not try every control all three ways.
 - [x] Pictures of the gallery at 100, 125, 150 and 200%, compared by
       `tests/pictures/run.sh` (made and checked on Fedora, and run in CI)
 - [x] Automated mouse, keyboard and screen reader tests
-      (`tests/gallery/run.sh`, run in CI; the mouse wheel is not tried, and a
-      few controls have no keyboard or screen reader use to test: tooltips,
-      dragging a selection box)
+      (`tests/gallery/run.sh`, run in CI; dragging a selection box has no
+      keyboard or screen reader version to test)
 
 ### Known bugs
 
 - [x] A screen reader was told a disabled button is enabled. Fixed by patching
       AccessKit's Linux adapter (`vendor/accesskit_atspi_common`).
 
-- [ ] When an app lags, a mouse press can be given the mouse's **newer**
-      position, so a quick press-and-drag can be missed. The toolkit hands every
-      queued event the latest cursor position.
+- [x] When an app lagged, a mouse press could be given the mouse's newer
+      position. Fixed in `vendor/iced_winit`.
+
+- [x] Animation was too expensive (about 70% of a processor core). Fixed; see
+      "Drawing cost" in [the toolkit decision](decisions/0001-toolkit.md).
 
 - [ ] Slate's pixel font should scale only by whole numbers (the design says
-      so), but at 125 and 150% it is stretched like any other font.
-
-- [ ] **Animation is too expensive.** With four striped bars and four spinners
-      moving, the release gallery used about 3.4 s of processor time in 5 s
-      (roughly 70% of one core) in headless Sway on the ThinkPad. With the same
-      controls still it used none. See "Drawing cost" in
-      [the toolkit decision](decisions/0001-toolkit.md).
+      so), but at 125 and 150% it is stretched like any other font. **Needs the
+      owner's choice**, described in [the milestone report](milestones/0.md).
 
 ### To finish
 
 - [ ] The owner has tried the gallery
-- [ ] `docs/milestones/0.md`
+- [x] `docs/milestones/0.md`
 
 ## Later milestones
 

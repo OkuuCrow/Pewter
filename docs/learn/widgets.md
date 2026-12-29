@@ -56,6 +56,17 @@ clipping box a real size. An endless one (`f32::INFINITY` or
 those numbers: it once left old words on the screen, and once made every mouse
 movement cost two hundred times as much.
 
+## Keep the number of pieces steady
+
+A control draws a list of rectangles. To find what to repaint, the toolkit
+compares the list with the last frame's, first with first, second with second.
+If your control draws one rectangle more than last time, every rectangle after
+it, in the whole window, looks different and is repainted. For anything that
+animates, or changes as the mouse moves, draw the same number every time and
+make the unused ones see-through (`Color::TRANSPARENT`). The striped bar, the
+level meter and the row highlights do this. Before they did, the striped bar
+alone cost most of a processor core.
+
 ## Right to left
 
 `direction.rs` holds one setting for the whole program. A control keeps doing
