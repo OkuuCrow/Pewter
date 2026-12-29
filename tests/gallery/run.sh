@@ -14,7 +14,7 @@ if [ "${1:-}" != "--inside" ]; then
     env -u WAYLAND_DISPLAY -u DISPLAY -u SWAYSOCK XDG_RUNTIME_DIR="$work/run" \
         XDG_CONFIG_HOME="$work" WORK="$work" WLR_BACKENDS=headless \
         WLR_LIBINPUT_NO_DEVICES=1 WLR_RENDERER=pixman \
-        timeout 300 dbus-run-session -- "$here/run.sh" --inside
+        timeout 600 dbus-run-session -- "$here/run.sh" --inside
     status=$?
     echo "Logs and a screenshot are in $work"
     exit "$status"

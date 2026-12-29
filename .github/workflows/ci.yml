@@ -29,3 +29,22 @@ jobs:
           cargo install --locked cargo-deny@0.22.3 cargo-audit
           "$HOME/.cargo/bin/cargo-deny" check
           "$HOME/.cargo/bin/cargo-audit" audit
+
+  # Uses the controls in a Sway with no screen, and compares their pictures.
+  screen:
+    runs-on: ubuntu-latest
+    container:
+      image: registry.fedoraproject.org/fedora:45
+      # Sway may raise its own priority, and will not start unless allowed to.
+      options: --cap-add SYS_NICE
+    steps:
+      - name: Install build and test tools
+        run: >
+          dnf install -y git gcc cargo rustc pkgconf-pkg-config
+          libxkbcommon-devel wayland-devel sway grim wtype at-spi2-core
+          python3-gobject dbus-daemon mesa-dri-drivers ImageMagick
+      - uses: actions/checkout@v7
+      - name: Mouse, keyboard, and screen reader
+        run: tests/gallery/run.sh
+      - name: Pictures of every control
+        run: tests/pictures/run.sh
