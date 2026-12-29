@@ -31,26 +31,34 @@ pub fn stripes(renderer: &mut Renderer, look: &Look, step: u32, area: Rectangle)
         Some(edge),
     );
     let inside = paint::shrink(area, 1.0);
-    let width = inside.width as u32;
-    let height = inside.height as u32;
+    let width = inside.width as i32;
+    let height = inside.height as i32;
     let stripe = paint::color(colors.accent);
     // One short line per row, each shifted one pixel, makes a slanted stripe.
+    //
+    // Every frame must draw the same number of pieces. The toolkit compares a
+    // frame with the last one piece by piece, in order, so one piece more or
+    // less makes everything drawn after it look changed, and the whole window
+    // is repainted. A piece that would fall outside is drawn see-through.
+    let pieces = width / STRIPE_PERIOD as i32 + 2;
     for row in 0..height {
-        let shift = (step * 2 + row) % STRIPE_PERIOD;
-        let mut left = shift as i32 - STRIPE_PERIOD as i32;
-        while left < width as i32 {
+        let shift = ((step * 2 + row as u32) % STRIPE_PERIOD) as i32;
+        for piece in 0..pieces {
+            let left = shift + (piece - 1) * STRIPE_PERIOD as i32;
             let start = left.max(0);
-            let end = (left + STRIPE_PERIOD as i32 / 2).min(width as i32);
-            if end > start {
-                let line = Rectangle {
-                    x: inside.x + start as f32,
-                    y: inside.y + row as f32,
-                    width: (end - start) as f32,
-                    height: 1.0,
-                };
-                paint::fill(renderer, direction::flip(line, inside), stripe);
-            }
-            left += STRIPE_PERIOD as i32;
+            let end = (left + STRIPE_PERIOD as i32 / 2).min(width);
+            let line = Rectangle {
+                x: inside.x + start.min(width - 1) as f32,
+                y: inside.y + row as f32,
+                width: (end - start).max(1) as f32,
+                height: 1.0,
+            };
+            let color = if end > start {
+                stripe
+            } else {
+                iced::Color::TRANSPARENT
+            };
+            paint::fill(renderer, direction::flip(line, inside), color);
         }
     }
 }

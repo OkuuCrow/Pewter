@@ -112,11 +112,11 @@ pub fn raised_face(look: &Look, hover: bool, pressed: bool) -> Color {
 
 /// A faint bar behind the row the mouse is on, on white paper.
 pub fn hovered_row(renderer: &mut Renderer, look: &Look, area: Rectangle, pointer: Option<Point>) {
-    if pointer.is_some_and(|point| area.contains(point)) {
-        fill(
-            renderer,
-            area,
-            color(look.colors.face.mix(look.colors.paper, 0.4)),
-        );
-    }
+    // Drawn either way, so the number of pieces does not change.
+    let shade = if pointer.is_some_and(|point| area.contains(point)) {
+        color(look.colors.face.mix(look.colors.paper, 0.4))
+    } else {
+        Color::TRANSPARENT
+    };
+    fill(renderer, area, shade);
 }

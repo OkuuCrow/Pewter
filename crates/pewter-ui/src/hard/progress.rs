@@ -46,14 +46,21 @@ fn blocks(renderer: &mut Renderer, look: &Look, level: f32, area: Rectangle) {
     let inside = paint::shrink(area, 2.0);
     let step = inside.width / f32::from(COUNT);
     let lit = (level * f32::from(COUNT)).round() as u8;
-    for index in 0..lit.min(COUNT) {
+    // Always the same number of pieces; the unlit ones are see-through. See
+    // "Keep the number of pieces steady" in docs/learn/widgets.md.
+    for index in 0..COUNT {
         let block = Rectangle {
             x: (inside.x + f32::from(index) * step).round(),
             width: (step - 2.0).max(1.0),
             ..inside
         };
         let block = direction::flip(block, inside);
-        paint::fill(renderer, block, paint::color(look.colors.accent));
+        let color = if index < lit {
+            paint::color(look.colors.accent)
+        } else {
+            iced::Color::TRANSPARENT
+        };
+        paint::fill(renderer, block, color);
     }
 }
 
