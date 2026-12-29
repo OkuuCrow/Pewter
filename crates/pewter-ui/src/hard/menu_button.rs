@@ -158,6 +158,9 @@ impl<Message> Widget<Message, Theme, Renderer> for MenuButton<Message> {
     ) {
         let state = tree.state.downcast_mut::<State>();
         let area = layout.bounds();
+        if matches!(event, Event::Mouse(_)) {
+            shell.request_redraw();
+        }
         match event {
             Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left)) => {
                 state.memory.focused = cursor.is_over(area);
@@ -203,12 +206,14 @@ impl<Message> Widget<Message, Theme, Renderer> for MenuButton<Message> {
         _: &Theme,
         _: &renderer::Style,
         layout: Layout<'_>,
-        _: mouse::Cursor,
+        cursor: mouse::Cursor,
         _: &Rectangle,
     ) {
         let state = tree.state.downcast_ref::<State>();
         let focused = state.memory.focused;
-        draw::button(renderer, &self.look, self.shown(), focused, layout.bounds());
+        let hover = cursor.is_over(layout.bounds());
+        let states = (focused, hover, state.menu.anchor.is_some());
+        draw::button(renderer, &self.look, self.shown(), states, layout.bounds());
     }
 
     fn a11y_nodes(&self, layout: Layout<'_>, tree: &Tree, _: mouse::Cursor) -> A11yTree {

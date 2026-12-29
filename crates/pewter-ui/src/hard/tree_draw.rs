@@ -80,15 +80,25 @@ impl<Message> TreeList<Message> {
         }
     }
 
-    pub(super) fn paint(&self, renderer: &mut Renderer, focused: bool, area: Rectangle) {
+    pub(super) fn paint(
+        &self,
+        renderer: &mut Renderer,
+        focused: bool,
+        pointer: Option<Point>,
+        area: Rectangle,
+    ) {
         let colors = self.look.colors;
         let edge = if focused { colors.accent } else { colors.edge };
         let paper = paint::color(colors.paper);
         paint::rounded(renderer, area, 0.0, paper, Some(paint::color(edge)));
         for (index, row) in self.rows.iter().enumerate() {
-            self.row(renderer, index, row, self.row_area(area, index));
+            let spot = self.row_area(area, index);
+            if index != self.picked {
+                paint::hovered_row(renderer, &self.look, spot, pointer);
+            }
+            self.row(renderer, index, row, spot);
         }
-        self.columns.draw(renderer, &self.look, area);
+        self.columns.draw(renderer, &self.look, pointer, area);
     }
 
     pub(super) fn describe(&self, state: &State, area: Rectangle) -> A11yTree {

@@ -11,10 +11,16 @@ use crate::direction;
 use crate::hard::menu_list::words;
 use crate::hard::paint;
 
-pub fn button(renderer: &mut Renderer, look: &Look, shown: &str, focused: bool, area: Rectangle) {
+pub fn button(
+    renderer: &mut Renderer,
+    look: &Look,
+    shown: &str,
+    (focused, hover, open): (bool, bool, bool),
+    area: Rectangle,
+) {
     let colors = look.colors;
     let edge = paint::color(if focused { colors.accent } else { colors.edge });
-    let face = paint::color(colors.face);
+    let face = paint::raised_face(look, hover, open);
     paint::rounded(renderer, area, metrics::BUTTON_CORNER, face, Some(edge));
     let (hi, lo) = (paint::color(colors.hi), paint::color(colors.lo));
     paint::bevel(renderer, paint::shrink(area, 1.0), 2.0, hi, lo);

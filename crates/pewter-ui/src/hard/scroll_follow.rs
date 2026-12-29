@@ -4,29 +4,11 @@
 // It only reacts when the focused control changes. Otherwise scrolling away
 // from a focused control with the wheel would snap straight back.
 
-use iced::advanced::widget::{Id, Operation, operation::Focusable};
 use iced::advanced::{Layout, Shell};
 use iced::{Element, Rectangle, Renderer, Theme};
 
 use super::State;
-
-/// Finds where the control with the keyboard is, if it is under this view.
-#[derive(Default)]
-struct Find {
-    at: Option<Rectangle>,
-}
-
-impl Operation for Find {
-    fn traverse(&mut self, operate: &mut dyn FnMut(&mut dyn Operation)) {
-        operate(self);
-    }
-
-    fn focusable(&mut self, _: Option<&Id>, bounds: Rectangle, state: &mut dyn Focusable) {
-        if state.is_focused() {
-            self.at = Some(bounds);
-        }
-    }
-}
+use crate::hard::focus_find::Find;
 
 /// How far to scroll so that `item` is inside `view`. Zero if it already is.
 fn needed(item: Rectangle, view: Rectangle) -> f32 {

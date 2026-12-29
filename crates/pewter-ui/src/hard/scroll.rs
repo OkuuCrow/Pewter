@@ -258,7 +258,9 @@ impl<Message> Widget<Message, Theme, Renderer> for ScrollView<'_, Message> {
         let state = tree.state.downcast_ref::<State>();
         let thumb = sizes(layout).thumb(state.offset);
         let bar = Bar::beside(layout.bounds());
-        bar.draw(renderer, &self.look, thumb, state.memory.focused);
+        let focused = state.memory.focused;
+        let pointer = cursor.position();
+        bar.draw(renderer, &self.look, thumb, focused, pointer, state.held);
     }
 
     fn a11y_nodes(&self, layout: Layout<'_>, tree: &Tree, cursor: mouse::Cursor) -> A11yTree {

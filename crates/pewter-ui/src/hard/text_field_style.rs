@@ -19,10 +19,13 @@ fn colors(look: &Look, status: text_input::Status) -> text_input::Style {
     let colors = look.colors;
     let disabled = matches!(status, text_input::Status::Disabled);
     let focused = matches!(status, text_input::Status::Focused { .. });
+    let hovered = matches!(status, text_input::Status::Hovered);
     let edge = if disabled {
         look.disabled_ink()
     } else if focused {
         colors.accent
+    } else if hovered {
+        colors.accent_dark
     } else {
         colors.edge
     };

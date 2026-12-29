@@ -92,6 +92,11 @@ def check_hover():
           settles(lambda: "Go to the folder above" in tips()))
     send_mouse(move_to(600, 900))
     check("mouse: moving away hides the tooltip", settles(lambda: tips() == []))
+    find("Back", "button").get_component_iface().grab_focus()
+    check("keyboard: a focused control shows its tooltip",
+          settles(lambda: "Go to the folder above" in tips()))
+    key("Tab")
+    check("keyboard: it goes when the focus moves on", settles(lambda: tips() == []))
 
     area = box(find("Last command: Duplicate", "label"))
     spot = move_to(area.x + 20, area.y + area.height / 2)

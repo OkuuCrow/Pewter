@@ -174,6 +174,10 @@ pub fn handle<Message>(
     layout: Layout<'_>,
     shell: &mut Shell<'_, Message>,
 ) {
+    // The part under the mouse lights up.
+    if matches!(event, Event::Mouse(_)) {
+        shell.request_redraw();
+    }
     match event {
         Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left)) => {
             state.memory.focused = false;

@@ -85,25 +85,48 @@ impl Bar {
         })
     }
 
-    pub fn draw(&self, renderer: &mut Renderer, look: &Look, thumb: Option<Thumb>, focused: bool) {
+    pub fn draw(
+        &self,
+        renderer: &mut Renderer,
+        look: &Look,
+        thumb: Option<Thumb>,
+        focused: bool,
+        pointer: Option<Point>,
+        held: Option<Part>,
+    ) {
         let colors = look.colors;
         let edge = paint::color(if focused { colors.accent } else { colors.edge });
         let face2 = paint::color(colors.face2);
         paint::rounded(renderer, self.area, 0.0, face2, Some(edge));
         for at_bottom in [false, true] {
             let button = self.arrow(at_bottom);
-            raised(renderer, look, edge, button);
+            let part = if at_bottom {
+                Part::DownArrow
+            } else {
+                Part::UpArrow
+            };
+            let over = pointer.is_some_and(|point| button.contains(point));
+            let face = paint::raised_face(look, over, held == Some(part));
+            raised(renderer, look, edge, face, button);
             triangle(renderer, look, button, !at_bottom, thumb.is_some());
         }
         if let Some(thumb) = thumb {
-            raised(renderer, look, edge, self.thumb_area(thumb));
+            let area = self.thumb_area(thumb);
+            let over = pointer.is_some_and(|point| area.contains(point));
+            let face = paint::raised_face(look, over, held == Some(Part::Thumb));
+            raised(renderer, look, edge, face, area);
         }
     }
 }
 
-fn raised(renderer: &mut Renderer, look: &Look, edge: iced::Color, area: Rectangle) {
+fn raised(
+    renderer: &mut Renderer,
+    look: &Look,
+    edge: iced::Color,
+    face: iced::Color,
+    area: Rectangle,
+) {
     let colors = look.colors;
-    let face = paint::color(colors.face);
     paint::rounded(renderer, area, 0.0, face, Some(edge));
     let (hi, lo) = (paint::color(colors.hi), paint::color(colors.lo));
     paint::bevel(renderer, paint::shrink(area, 1.0), 0.0, hi, lo);

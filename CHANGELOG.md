@@ -24,6 +24,7 @@
 - Right-to-left layout for every control.
 - A scroll view follows the Tab key.
 - Any control can be switched off with `disabled`.
+- Every control lights up under the mouse, and tooltips show for the keyboard.
 - Holding a stepper arrow keeps counting.
 - Screen readers can read plain text.
 - A list with one row picked.

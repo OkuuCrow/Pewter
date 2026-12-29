@@ -182,6 +182,9 @@ impl<'a, Message: 'a> Widget<Message, Theme, Renderer> for List<'a, Message> {
         _: &Rectangle,
     ) {
         let state = tree.state.downcast_mut::<State>();
+        if matches!(event, Event::Mouse(_)) {
+            shell.request_redraw();
+        }
         match event {
             Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left)) => {
                 let row = cursor
@@ -214,7 +217,16 @@ impl<'a, Message: 'a> Widget<Message, Theme, Renderer> for List<'a, Message> {
         viewport: &Rectangle,
     ) {
         let focused = tree.state.downcast_ref::<State>().memory.focused;
-        draw::frame(renderer, &self.look, self.picked, focused, layout.bounds());
+        let rows = (self.picked, self.rows.len());
+        let pointer = cursor.position();
+        draw::frame(
+            renderer,
+            &self.look,
+            rows,
+            focused,
+            pointer,
+            layout.bounds(),
+        );
         for (word, (child, spot)) in self
             .words
             .iter()

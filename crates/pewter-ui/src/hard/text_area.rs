@@ -40,7 +40,13 @@ pub struct TextArea<'a, Message> {
 fn colors(look: &Look, status: text_editor::Status) -> text_editor::Style {
     let colors = look.colors;
     let focused = matches!(status, text_editor::Status::Focused { .. });
-    let edge = if focused { colors.accent } else { colors.edge };
+    let edge = if focused {
+        colors.accent
+    } else if matches!(status, text_editor::Status::Hovered) {
+        colors.accent_dark
+    } else {
+        colors.edge
+    };
     text_editor::Style {
         background: paint::color(colors.paper).into(),
         border: Border {

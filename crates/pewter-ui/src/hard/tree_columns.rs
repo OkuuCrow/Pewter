@@ -118,14 +118,21 @@ impl Columns {
         }
     }
 
-    pub fn draw(&self, renderer: &mut Renderer, look: &Look, area: Rectangle) {
+    pub fn draw(
+        &self,
+        renderer: &mut Renderer,
+        look: &Look,
+        pointer: Option<Point>,
+        area: Rectangle,
+    ) {
         let colors = look.colors;
         let edge = paint::color(colors.edge);
         for (index, column) in self.list.iter().enumerate() {
             let heading = self.heading(area, index);
             let sorted = self.sorted.0 == index;
-            let face = if sorted { colors.face2 } else { colors.face };
-            paint::rounded(renderer, heading, 0.0, paint::color(face), Some(edge));
+            let over = pointer.is_some_and(|point| heading.contains(point));
+            let face = paint::raised_face(look, over, sorted);
+            paint::rounded(renderer, heading, 0.0, face, Some(edge));
             let at = Point::new(heading.x + 6.0, heading.center_y());
             let ink = paint::color(colors.ink);
             let start = direction::point(at, heading);

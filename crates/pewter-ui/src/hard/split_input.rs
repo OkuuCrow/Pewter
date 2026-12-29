@@ -28,6 +28,9 @@ impl<Message> Split<'_, Message> {
         area: Rectangle,
         shell: &mut Shell<'_, Message>,
     ) {
+        if matches!(event, Event::Mouse(_)) {
+            shell.request_redraw();
+        }
         match event {
             Event::Mouse(mouse::Event::ButtonPressed(mouse::Button::Left)) => {
                 memory.held = cursor.is_over(self.bar(area));

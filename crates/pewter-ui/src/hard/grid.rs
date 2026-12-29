@@ -192,6 +192,9 @@ impl<Message> Widget<Message, Theme, Renderer> for Grid<Message> {
         _: &Rectangle,
     ) {
         let state = tree.state.downcast_mut::<State>();
+        if matches!(event, Event::Mouse(_)) {
+            shell.request_redraw();
+        }
         self.handle(state, event, cursor, layout.bounds(), shell);
     }
 
@@ -202,11 +205,11 @@ impl<Message> Widget<Message, Theme, Renderer> for Grid<Message> {
         _: &Theme,
         _: &renderer::Style,
         layout: Layout<'_>,
-        _: mouse::Cursor,
+        cursor: mouse::Cursor,
         _: &Rectangle,
     ) {
         let state = tree.state.downcast_ref::<State>();
-        self.paint(renderer, state, layout.bounds());
+        self.paint(renderer, state, cursor.position(), layout.bounds());
     }
 
     fn a11y_nodes(&self, layout: Layout<'_>, tree: &Tree, _: mouse::Cursor) -> A11yTree {

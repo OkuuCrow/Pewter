@@ -5,6 +5,7 @@ pub mod app;
 pub mod busy;
 pub mod date_math;
 pub mod disabled;
+pub mod focus_find;
 pub mod frame;
 pub mod glyph_draw;
 pub mod grid;

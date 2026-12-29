@@ -9,10 +9,13 @@ use std::time::Instant;
 
 use iced::advanced::widget::{Id, Operation, Tree, tree};
 use iced::advanced::{Clipboard, Layout, Shell, Widget, layout, overlay, renderer};
-use iced::{Element, Event, Length, Point, Rectangle, Renderer, Size, Theme, Vector, mouse};
+use iced::{
+    Element, Event, Length, Point, Rectangle, Renderer, Size, Theme, Vector, mouse, window,
+};
 use iced_accessibility::A11yTree;
 use pewter_theme::Look;
 
+use super::focus_find::Find;
 use super::memory::Memory;
 use super::menu_list::{MenuList, MenuState};
 use super::tooltip::Bubble;
@@ -40,6 +43,8 @@ pub struct State {
     show_at: Option<Instant>,
     /// Where the tooltip is showing.
     bubble_at: Option<Point>,
+    /// The control inside had the keyboard at the last redraw.
+    had_keyboard: bool,
 }
 
 pub struct Hover<'a, Message> {
@@ -99,6 +104,7 @@ impl<Message> Widget<Message, Theme, Renderer> for Hover<'_, Message> {
             rows: (0..self.row_count()).map(|_| Id::unique()).collect(),
             show_at: None,
             bubble_at: None,
+            had_keyboard: false,
         })
     }
 
@@ -172,7 +178,20 @@ impl<Message> Widget<Message, Theme, Renderer> for Hover<'_, Message> {
         self.content.as_widget_mut().update(
             child, event, spot, cursor, renderer, clipboard, shell, viewport,
         );
+        let keyboard = if matches!(self.extra, Extra::Tooltip(_))
+            && matches!(event, Event::Window(window::Event::RedrawRequested(_)))
+        {
+            let mut found = Find::default();
+            let widget = self.content.as_widget_mut();
+            widget.operate(child, spot, renderer, &mut found);
+            Some(found.at.is_some())
+        } else {
+            None
+        };
         let state = tree.state.downcast_mut::<State>();
+        if let Some(focused) = keyboard {
+            input::keyboard_tooltip(state, focused, layout.bounds(), shell);
+        }
         input::handle(state, &self.extra, event, cursor, layout.bounds(), shell);
     }
 

@@ -124,3 +124,23 @@ def presses_so_far():
         if node.get_role_name() == "status bar":
             return int(node.get_name().split()[0])
     raise LookupError("no status line")
+
+
+def looks(area):
+    """The pixels of one part of the screen, to see whether it changed."""
+    spot = "%d,%d %dx%d" % (area.x, area.y, area.width, area.height)
+    return subprocess.run(["grim", "-t", "ppm", "-g", spot, "-"],
+                          check=True, capture_output=True).stdout
+
+
+def lights_up(name, node, across=0.5, down=0.5):
+    """Checks that a control looks different while the mouse is on it."""
+    send_mouse(move_to(600, 1000))
+    area = box(node)
+    before = looks(area)
+    send_mouse(move_to(area.x + area.width * across, area.y + area.height * down))
+    check("mouse: %s lights up under the mouse" % name,
+          settles(lambda: looks(area) != before))
+    send_mouse(move_to(600, 1000))
+    check("mouse: %s goes back when the mouse leaves" % name,
+          settles(lambda: looks(area) == before))

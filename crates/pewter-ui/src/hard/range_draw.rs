@@ -1,6 +1,6 @@
 // How sliders and steppers look. range.rs calls this.
 
-use iced::{Rectangle, Renderer, Size};
+use iced::{Point, Rectangle, Renderer, Size};
 use pewter_theme::{Look, metrics};
 
 use super::Style;
@@ -23,6 +23,9 @@ pub struct Shown {
     pub ticks: u32,
     pub focused: bool,
     pub enabled: bool,
+    /// Where the mouse is, and whether its button is held on this control.
+    pub pointer: Option<Point>,
+    pub held: bool,
 }
 
 pub fn size(style: Style) -> Size {
@@ -103,7 +106,11 @@ fn ticks(renderer: &mut Renderer, look: &Look, shown: Shown, area: Rectangle) {
 fn raised(renderer: &mut Renderer, look: &Look, shown: Shown, area: Rectangle) {
     let colors = look.colors;
     let edge = outline(look, shown);
-    paint::rounded(renderer, area, 3.0, paint::color(colors.face), Some(edge));
+    let over = shown.enabled && shown.pointer.is_some_and(|point| area.contains(point));
+    // A slider's knob stays pressed while dragged, wherever the mouse is.
+    let pressed = shown.held && (over || area.width < KNOB_WIDTH + 1.0);
+    let face = paint::raised_face(look, over, pressed);
+    paint::rounded(renderer, area, 3.0, face, Some(edge));
     let (hi, lo) = (paint::color(colors.hi), paint::color(colors.lo));
     paint::bevel(renderer, paint::shrink(area, 1.0), 1.0, hi, lo);
 }

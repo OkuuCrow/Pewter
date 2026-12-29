@@ -204,10 +204,12 @@ impl<Message> Widget<Message, Theme, Renderer> for Split<'_, Message> {
             });
         }
         let colors = self.look.colors;
-        let focused = tree.state.downcast_ref::<Memory>().focused;
+        let memory = tree.state.downcast_ref::<Memory>();
+        let focused = memory.focused;
         let edge = paint::color(if focused { colors.accent } else { colors.edge });
         let bar = self.bar(layout.bounds());
-        paint::rounded(renderer, bar, 0.0, paint::color(colors.face), Some(edge));
+        let face = paint::raised_face(&self.look, cursor.is_over(bar), memory.held);
+        paint::rounded(renderer, bar, 0.0, face, Some(edge));
         let (hi, lo) = (paint::color(colors.hi), paint::color(colors.lo));
         paint::bevel(renderer, paint::shrink(bar, 1.0), 0.0, hi, lo);
     }

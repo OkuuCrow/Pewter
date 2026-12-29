@@ -7,8 +7,8 @@
 use iced::advanced::Renderer as _;
 use iced::advanced::renderer::Quad;
 use iced::border::Radius;
-use iced::{Border, Color, Rectangle, Renderer};
-use pewter_theme::Color as ThemeColor;
+use iced::{Border, Color, Point, Rectangle, Renderer};
+use pewter_theme::{Color as ThemeColor, Look};
 
 /// Turns a color from a look file into the toolkit's kind of color.
 pub fn color(value: ThemeColor) -> Color {
@@ -97,4 +97,26 @@ pub fn bevel(
         line(right, area.y + inset, 1.0, down),
         bottom_right,
     );
+}
+
+/// The gray of a raised part: lighter under the mouse, darker while pressed.
+pub fn raised_face(look: &Look, hover: bool, pressed: bool) -> Color {
+    if pressed {
+        color(look.colors.face2)
+    } else if hover {
+        color(look.colors.face.mix(look.colors.hi, 0.6))
+    } else {
+        color(look.colors.face)
+    }
+}
+
+/// A faint bar behind the row the mouse is on, on white paper.
+pub fn hovered_row(renderer: &mut Renderer, look: &Look, area: Rectangle, pointer: Option<Point>) {
+    if pointer.is_some_and(|point| area.contains(point)) {
+        fill(
+            renderer,
+            area,
+            color(look.colors.face.mix(look.colors.paper, 0.4)),
+        );
+    }
 }

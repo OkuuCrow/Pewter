@@ -126,7 +126,13 @@ impl<Message> Grid<Message> {
         }
     }
 
-    pub(super) fn paint(&self, renderer: &mut Renderer, state: &State, area: Rectangle) {
+    pub(super) fn paint(
+        &self,
+        renderer: &mut Renderer,
+        state: &State,
+        pointer: Option<Point>,
+        area: Rectangle,
+    ) {
         let colors = self.look.colors;
         let edge = if state.memory.focused {
             colors.accent
@@ -137,6 +143,10 @@ impl<Message> Grid<Message> {
         let paper = paint::color(colors.paper);
         paint::rounded(renderer, frame, 0.0, paper, Some(paint::color(edge)));
         for (index, cell) in self.cells.iter().enumerate() {
+            if cell.can_be_picked() && !self.is_picked(index) {
+                let spot = self.cell_area(area.position(), index);
+                paint::hovered_row(renderer, &self.look, spot, pointer);
+            }
             self.square(
                 renderer,
                 index,

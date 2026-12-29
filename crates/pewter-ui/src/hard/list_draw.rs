@@ -63,7 +63,14 @@ pub fn arrange<Message>(
 }
 
 /// The paper, the outline, and the bar behind the picked row.
-pub fn frame(renderer: &mut Renderer, look: &Look, picked: usize, focused: bool, area: Rectangle) {
+pub fn frame(
+    renderer: &mut Renderer,
+    look: &Look,
+    (picked, rows): (usize, usize),
+    focused: bool,
+    pointer: Option<Point>,
+    area: Rectangle,
+) {
     let colors = look.colors;
     let edge = if focused { colors.accent } else { colors.edge };
     paint::rounded(
@@ -73,6 +80,9 @@ pub fn frame(renderer: &mut Renderer, look: &Look, picked: usize, focused: bool,
         paint::color(colors.paper),
         Some(paint::color(edge)),
     );
+    for index in (0..rows).filter(|index| *index != picked) {
+        paint::hovered_row(renderer, look, row_area(area, index), pointer);
+    }
     let bar = row_area(area, picked);
     if bar.y + bar.height <= area.y + area.height {
         paint::fill(renderer, bar, paint::color(colors.accent));

@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from reader import find, mouse, failures, check, move_to, pause, send_mouse, settles
 import first_page as first
 import more_first
+import hover_looks
 import more_later
 import right_to_left
 import second_page as second
@@ -23,11 +24,13 @@ LEFT_TO_RIGHT = (
     first.check_label, first.check_disabled, first.check_checkbox, first.check_slider,
     first.check_stepper, first.check_tabs_and_triangle, first.check_tab_arrows,
     first.check_tab_key, first.check_group, first.check_text_fields, first.check_list,
+    hover_looks.check_first_page,
     more_first.check_presses, more_first.check_triangle_and_tabs, more_first.check_numbers,
     second.show_second_page, second.check_scroll, second.check_menus, second.check_hover,
     second.check_frames, second.check_icon_button, more_later.check_framed_buttons,
     more_later.check_switched_off,
-    third.check_pickers, third.check_tree, third.check_columns, third.check_split,
+    hover_looks.check_second_page,
+    third.check_pickers, hover_looks.check_third_page, third.check_tree, third.check_columns, third.check_split,
     third.check_text_area, third.check_rubber_band, more_later.check_picking_by_reader,
 )
 

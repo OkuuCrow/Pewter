@@ -317,7 +317,7 @@ impl<Message> Widget<Message, Theme, Renderer> for Range<Message> {
         _: &Theme,
         _: &renderer::Style,
         layout: Layout<'_>,
-        _: mouse::Cursor,
+        cursor: mouse::Cursor,
         _: &Rectangle,
     ) {
         let shown = draw::Shown {
@@ -328,6 +328,8 @@ impl<Message> Widget<Message, Theme, Renderer> for Range<Message> {
             },
             focused: tree.state.downcast_ref::<Memory>().focused,
             enabled: self.on_change.is_some(),
+            pointer: cursor.position(),
+            held: tree.state.downcast_ref::<Memory>().held,
         };
         if self.style == Style::Stepper {
             draw::stepper(renderer, &self.look, shown, layout.bounds());

@@ -71,6 +71,28 @@ fn tooltip<Message>(
     }
 }
 
+/// Shows the note when the Tab key arrives at the control, and takes it away
+/// when the keyboard moves on.
+pub fn keyboard_tooltip<Message>(
+    state: &mut State,
+    focused: bool,
+    area: Rectangle,
+    shell: &mut Shell<'_, Message>,
+) {
+    if focused == state.had_keyboard {
+        return;
+    }
+    state.had_keyboard = focused;
+    if focused {
+        // Just under the control, the way it sits under the mouse.
+        state.bubble_at = Some(Point::new(area.center_x(), area.y + area.height - 16.0));
+        shell.invalidate_layout();
+        shell.request_redraw();
+    } else {
+        hide(state, shell);
+    }
+}
+
 fn hide<Message>(state: &mut State, shell: &mut Shell<'_, Message>) {
     state.show_at = None;
     if state.bubble_at.take().is_some() {
