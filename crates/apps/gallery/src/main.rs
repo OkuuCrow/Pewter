@@ -19,6 +19,8 @@ const PERCENT: Limits = Limits {
 };
 
 struct Gallery {
+    /// Stops the animations, so picture tests always see the same frame.
+    still: bool,
     looks: Vec<Look>,
     presses: u32,
     checked: bool,
@@ -78,6 +80,8 @@ fn start() -> Gallery {
         }
     }
     Gallery {
+        // `pewter-gallery 1 ltr still`
+        still: std::env::args().nth(3).as_deref() == Some("still"),
         looks,
         presses: 0,
         checked: true,

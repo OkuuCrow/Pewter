@@ -30,7 +30,7 @@ if [ "${1:-}" = "--shoot" ]; then
     done
     export WAYLAND_DISPLAY=$(cd "$XDG_RUNTIME_DIR" && ls wayland-* | grep -v lock | head -1)
     export SWAYSOCK=$(ls "$XDG_RUNTIME_DIR"/sway-ipc.*.sock)
-    "$root/target/release/pewter-gallery" "$page" "$way" > "$WORK/gallery.log" 2>&1 &
+    "$root/target/release/pewter-gallery" "$page" "$way" still > "$WORK/gallery.log" 2>&1 &
     gallery=$!
     # Keep taking pictures until two in a row are the same: drawing is done.
     sleep 2

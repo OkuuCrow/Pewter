@@ -128,10 +128,9 @@ pub fn one_look<'a>(gallery: &Gallery, look: &Look) -> Element<'a, Message> {
     items.extend(buttons(look, gallery.presses));
     items.extend(marks(look, gallery.checked));
     items.push(progress_bar(look, "Copying", 0.7));
-    // Frozen, so that picture tests always see the same frame.
     items.push(row(vec![
-        busy_bar(look, "Looking").still(true).into(),
-        spinner(look, "Loading").still(true).into(),
+        busy_bar(look, "Looking").still(gallery.still).into(),
+        spinner(look, "Loading").still(gallery.still).into(),
     ]));
     items.push(level_meter(look, "Microphone", 0.45));
     items.push(pages(look, gallery.page));
