@@ -133,6 +133,12 @@ def looks(area):
                           check=True, capture_output=True).stdout
 
 
+def same(one, other):
+    """Whether two pictures look alike. Redrawing part of a smoothed corner can
+    change it by a shade or two, which nobody can see."""
+    return len(one) == len(other) and all(abs(a - b) <= 3 for a, b in zip(one, other))
+
+
 def lights_up(name, node, across=0.5, down=0.5):
     """Checks that a control looks different while the mouse is on it."""
     send_mouse(move_to(600, 1000))
@@ -140,7 +146,7 @@ def lights_up(name, node, across=0.5, down=0.5):
     before = looks(area)
     send_mouse(move_to(area.x + area.width * across, area.y + area.height * down))
     check("mouse: %s lights up under the mouse" % name,
-          settles(lambda: looks(area) != before))
+          settles(lambda: not same(looks(area), before)))
     send_mouse(move_to(600, 1000))
     check("mouse: %s goes back when the mouse leaves" % name,
-          settles(lambda: looks(area) == before))
+          settles(lambda: same(looks(area), before)))

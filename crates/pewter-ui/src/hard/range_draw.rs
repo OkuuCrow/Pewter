@@ -116,19 +116,48 @@ fn raised(renderer: &mut Renderer, look: &Look, shown: Shown, area: Rectangle) {
 }
 
 pub fn stepper(renderer: &mut Renderer, look: &Look, shown: Shown, area: Rectangle) {
+    // On whole pixels: a smoothed edge between them would come out a shade
+    // differently each time part of it was repainted.
+    let area = Rectangle {
+        y: area.y.round(),
+        ..area
+    };
     let half = area.height / 2.0;
     let ink = paint::color(if shown.enabled {
         look.colors.ink
     } else {
         look.disabled_ink()
     });
+    // One outline round both arrows, and a flat face for each. Two separate
+    // rounded boxes would touch, and their smoothed edges would bleed.
+    let edge = outline(look, shown);
+    let face = paint::color(look.colors.face);
+    paint::rounded(renderer, area, 3.0, face, Some(edge));
+    let middle = Rectangle {
+        y: area.y + half,
+        height: 1.0,
+        ..paint::shrink(area, 1.0)
+    };
+    paint::fill(
+        renderer,
+        Rectangle {
+            x: area.x + 1.0,
+            ..middle
+        },
+        edge,
+    );
     for (top, points_up) in [(area.y, true), (area.y + half, false)] {
         let piece = Rectangle {
             y: top,
             height: half,
             ..area
         };
-        raised(renderer, look, shown, piece);
+        let over = shown.enabled && shown.pointer.is_some_and(|point| piece.contains(point));
+        let shade = paint::raised_face(look, over, over && shown.held);
+        let inside = paint::shrink(piece, 1.0);
+        paint::fill(renderer, inside, shade);
+        let (hi, lo) = (paint::color(look.colors.hi), paint::color(look.colors.lo));
+        paint::bevel(renderer, inside, 0.0, hi, lo);
         // A small triangle made of three rows, so it stays crisp.
         for row in 0..3u8 {
             let width = if points_up { row } else { 2 - row };
