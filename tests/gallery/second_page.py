@@ -36,6 +36,12 @@ def check_scroll():
     bar.get_value_iface().set_current_value(0)
     check("the view does not snap back to it", settles(lambda: value(bar) == 0))
 
+    bar.get_value_iface().set_current_value(0)
+    words = box(find("Line number 2", "label"))
+    send_mouse(move_to(words.x + 20, words.y + 5), "wheel 2")
+    check("mouse: the wheel scrolls down", settles(lambda: value(bar) > 0))
+    send_mouse("wheel -2")
+    check("mouse: the wheel scrolls back up", settles(lambda: value(bar) == 0))
     send_mouse(move_to(area.x + area.width / 2, area.y + 20), "down",
                move_to(area.x + area.width / 2, area.y + area.height), "up")
     check("mouse: dragging the thumb reaches the bottom",

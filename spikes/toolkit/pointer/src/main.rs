@@ -7,7 +7,7 @@ use std::io::BufRead;
 use std::thread::sleep;
 use std::time::{Duration, Instant};
 
-use wayland_client::protocol::{wl_pointer::ButtonState, wl_registry};
+use wayland_client::protocol::{wl_pointer::{Axis, ButtonState}, wl_registry};
 use wayland_client::{Connection, Dispatch, QueueHandle, delegate_noop};
 use wayland_protocols_wlr::virtual_pointer::v1::client::{
     zwlr_virtual_pointer_manager_v1::ZwlrVirtualPointerManagerV1 as Manager,
@@ -68,6 +68,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             ["up"] => pointer.button(time, LEFT_BUTTON, ButtonState::Released),
             ["rightdown"] => pointer.button(time, RIGHT_BUTTON, ButtonState::Pressed),
             ["rightup"] => pointer.button(time, RIGHT_BUTTON, ButtonState::Released),
+            // Turns the wheel; positive numbers scroll down.
+            ["wheel", notches] => {
+                let notches: i32 = notches.parse()?;
+                let distance = f64::from(notches) * 15.0;
+                pointer.axis_discrete(time, Axis::VerticalScroll, distance, notches)
+            }
             ["wait", milliseconds] => sleep(Duration::from_millis(milliseconds.parse()?)),
             _ => return Err(format!("unknown command: {line}").into()),
         }
